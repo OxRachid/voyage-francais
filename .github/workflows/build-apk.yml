@@ -31,12 +31,12 @@ jobs:
       - name: Add Android platform
         run: npx cap add android
 
-      - name: Generate icons (if resources/icon.png exists)
+      - name: Generate icons (if resources/icon-only.png exists)
         run: |
-          if [ -f resources/icon.png ]; then
+          if [ -f resources/icon-only.png ]; then
             npx capacitor-assets generate --android
           else
-            echo "No resources/icon.png - using default icon"
+            echo "No icons in resources - using default icon"
           fi
 
       - name: Patch manifest (portrait + TTS visibility)
