@@ -1,0 +1,8 @@
+{
+  "appId": "com.oxrachid.voyagefrancais",
+  "appName": "Voyage français",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#ffffff"
+  }
+}
