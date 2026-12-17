@@ -39,9 +39,71 @@ jobs:
             echo "No resources/icon.png - using default icon"
           fi
 
-      - name: Lock portrait orientation
+      - name: Patch manifest (portrait + TTS visibility)
         run: |
-          sed -i 's|<activity|<activity android:screenOrientation="portrait"|' android/app/src/main/AndroidManifest.xml
+          M=android/app/src/main/AndroidManifest.xml
+          sed -i 's|<activity|<activity android:screenOrientation="portrait"|' $M
+          sed -i 's|</manifest>|<queries><intent><action android:name="android.intent.action.TTS_SERVICE"/></intent></queries></manifest>|' $M
+
+      - name: Write MainActivity (French TTS bridge + fixed text size)
+        run: |
+          cat > android/app/src/main/java/com/oxrachid/voyagefrancais/MainActivity.java <<'EOF'
+          package com.oxrachid.voyagefrancais;
+
+          import android.os.Bundle;
+          import android.speech.tts.TextToSpeech;
+          import android.webkit.JavascriptInterface;
+          import android.webkit.WebView;
+          import com.getcapacitor.BridgeActivity;
+          import java.util.Locale;
+
+          public class MainActivity extends BridgeActivity {
+            private TextToSpeech tts;
+            private boolean ready = false;
+
+            @Override
+            public void onCreate(Bundle savedInstanceState) {
+              super.onCreate(savedInstanceState);
+              tts = new TextToSpeech(getApplicationContext(), status -> {
+                if (status == TextToSpeech.SUCCESS) {
+                  tts.setLanguage(Locale.FRANCE);
+                  ready = true;
+                }
+              });
+            }
+
+            @Override
+            public void onStart() {
+              super.onStart();
+              WebView w = getBridge().getWebView();
+              w.getSettings().setTextZoom(100);
+              w.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
+            }
+
+            @Override
+            public void onDestroy() {
+              if (tts != null) { tts.stop(); tts.shutdown(); }
+              super.onDestroy();
+            }
+
+            class TtsBridge {
+              @JavascriptInterface
+              public void speak(String text, float rate, boolean flush) {
+                if (!ready) return;
+                tts.setLanguage(Locale.FRANCE);
+                tts.setSpeechRate(rate);
+                if (flush) tts.stop();
+                else tts.playSilentUtterance(150, TextToSpeech.QUEUE_ADD, "gap");
+                tts.speak(text, TextToSpeech.QUEUE_ADD, null, "u" + System.nanoTime());
+              }
+
+              @JavascriptInterface
+              public void stop() {
+                if (tts != null) tts.stop();
+              }
+            }
+          }
+          EOF
 
       - name: Sync
         run: npx cap sync android
