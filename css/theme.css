@@ -1,0 +1,13 @@
+/* ===== هوية البيئة على إطار الصفحات ===== */
+#app>#hd,#app>#main{position:relative;z-index:1}
+#edeco{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0;display:none}
+body.envt #edeco{display:block}
+#edeco i{position:absolute;font-style:normal;line-height:1;opacity:.2;font-size:calc(var(--s)*var(--z,6));transform:rotate(var(--r,0deg))}
+body.envt #hd .x{background:var(--eb);box-shadow:0 0 0 calc(var(--s)*.5) var(--ea),var(--sh)}
+body.envt .stats span{background:var(--eb);box-shadow:0 0 0 calc(var(--s)*.4) var(--ea),var(--sh)}
+body.envt .stitle{color:var(--ed)}
+body.envt .pill{background:var(--eb);color:var(--ed)}
+body.envt .pb{background:var(--eb)}
+body.envt .ls:not(.next):not(.done):not(.lock):not(.test){border-color:var(--ea);background:var(--eb2)}
+body.envt .ls:not(.next):not(.done):not(.lock):not(.test) .n{background:var(--ed)}
+
