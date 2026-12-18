@@ -1,6 +1,6 @@
 'use strict';
 const PGTINT={nature:'#eef7e8',beach:'#eaf6f9'};
-function banner(env,h,p){return `<div class="tbn" style="background-image:url(${WM_BAN[env]})"><img class="emb" alt="" src="${WM_EMB[env]}"><div class="tt"><h1 class="fr">${h}</h1><p>${p}</p></div></div>`}
+function banner(env,h,p){return `<div class="tbn hasinfo" data-info="${env}" style="background-image:url(${WM_BAN[env]})"><img class="emb" alt="" src="${WM_EMB[env]}"><div class="tt"><h1 class="fr">${h}</h1><p>${p}</p></div><span class="inf">i</span></div>`}
 function map(){
  ctx=null;hdMap();
  const nextI=SECS.findIndex((s,i)=>unlocked(i)&&!secDone(i));
