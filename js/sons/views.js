@@ -8,12 +8,14 @@ REN.slearn=function(rd,report){
    <div class="snd">${x.tip}</div>
    <div class="eqp"><div class="eq">${sy(mkS('b',x.v),false)}</div><div class="legend"><i class="dot b"></i> الحرف الصامت &nbsp; <i class="dot r"></i> الصوت</div></div></div>
    <div class="nav"><button class="btn pri" id="nx">التالي ←</button></div>`,'');
+  $('.slide').classList.add('grp','lrn');
   $('#a1').onclick=()=>speak(VINTRO[x.v]);later(()=>speak(VINTRO[x.v]),300);
   $('#nx').onclick=()=>{sTap();report(true)};return;
  }
  shell(ctx.pill,`<div class="card fill lc"><div class="eqp" id="eq"><div class="eq" style="opacity:.45;font-size:calc(var(--s)*5)">المس مقطعًا لتسمعه</div></div>
    <div class="stg">${rd.list.map((s,k)=>`<button class="sgt ${snote(s)?'sp1':''}" data-k="${k}">${sy(s,false)}</button>`).join('')}</div></div>
   <div class="nav">${(ctx.mode==='act'&&ctx.i>=1)?'<button class="btn sec" id="pv">→ السابق</button>':''}<button class="btn pri" id="nx">${ctx.i===ctx.rounds.length-1?'أنهيت ✓':'التالي ←'}</button></div>`,'');
+ $('.slide').classList.add('grp','lrn');
  document.querySelectorAll('.sgt').forEach(b=>b.onclick=()=>{
   const s=rd.list[+b.dataset.k];sTap();speak(s.ph);
   document.querySelectorAll('.sgt').forEach(z=>z.classList.remove('on'));b.classList.add('on');
@@ -30,6 +32,7 @@ REN.sread=function(rd,report){
   shell(ctx.pill,`<div class="task">اقرأ الكلمات <b>(دون نطق)</b> — الصفحة ${p+1} من ${P.length}</div>
    <div class="rgrid fr">${ws.map((w,i)=>`<button class="rw" data-i="${i}">${cw(w.w,true)}</button>`).join('')}</div>
    <div class="nav"><button class="btn pri" id="nx">${p===P.length-1?'أنهيت ✓':'التالي ←'}</button></div>`,'');
+  $('.slide').classList.add('grp');
   document.querySelectorAll('.rw').forEach(b=>b.onclick=()=>{const w=ws[+b.dataset.i];b.classList.add('ok');sTap();speak(wsay(w))});
   $('#nx').onclick=()=>{sTap();if(p<P.length-1){p++;draw()}else report(true)};
  };
@@ -85,7 +88,7 @@ REN.shunt=function(rd,report){
  const s=rd.s,{cells,k}=sHuntCells(s,rd.vl);let found=0,bad=0,locked=false;
  shell(ctx.pill,`<div class="hbar"><span class="tx">استمع ثم ابحث عن المقطع</span><button class="ab2 sp" id="hs">🔊</button><span class="hc" id="hc">0 / ${k}</span></div>
   <div class="hgrid">${cells.map((c,i)=>`<button class="hcell" data-i="${i}" style="--tb:#1c7ed624" ${QA&&c.ok?'data-ok="1"':''}>${sy(c.s,false)}</button>`).join('')}</div>`,'');
- $('.slide').classList.add('sg','th-h'+(ctx.i%4));
+ $('.slide').classList.add('grp','sg','th-h'+(ctx.i%4));
  $('#hs').onclick=()=>speak(s.ph);later(()=>speak(s.ph),300);
  const bs=[...document.querySelectorAll('.hcell')];
  later(()=>{if(locked)return;const r=bs.find(b=>!b.classList.contains('found')&&cells[+b.dataset.i].ok);if(r)r.classList.remove('hintp')},14000);

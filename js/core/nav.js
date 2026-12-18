@@ -26,3 +26,11 @@ const SPB='<button class="ab2 sp" aria-label="sound">🔊</button>';
 function wireAudio(txt){document.querySelectorAll('.card .sp').forEach(b=>b.onclick=()=>speak(txt))}
 const Aa=L=>`<span class="aa fr"><b>${L}</b><i>${L.toLowerCase()}</i></span>`;
 
+/* ===== زر الرجوع في تطبيق الأندرويد (Capacitor) ===== */
+function appBack(){
+ const m=document.querySelector('.modal');
+ if(m){m.remove();return true}
+ if(!document.body.classList.contains('home')){const b=document.querySelector('#hd #qx,#hd #hb,#hd #hw');if(b){b.click();return true}}
+ return false}
+try{const A=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
+ if(A&&A.addListener)A.addListener('backButton',()=>{if(!appBack())A.exitApp()})}catch(e){}

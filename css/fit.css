@@ -1,0 +1,15 @@
+/* ===== ملاءمة الشاشات الطويلة: البطاقات بحجم محتواها والمجموعة في وسط الشاشة ===== */
+/* شاشات تعرّف (الحروف والمقاطع): بطاقة بحجم المحتوى وأزرار أصغر */
+.slide.lrn .nav{gap:calc(var(--s)*2.4)}
+.slide.lrn .nav .btn{min-height:calc(var(--s)*11);font-size:calc(var(--s)*5);padding-top:0;padding-bottom:0}
+.slide.lrn .card.fill{padding:calc(var(--s)*4) calc(var(--s)*2)}
+/* صورة السؤال في تعرّف على الحروف أكبر قليلاً */
+.slide.lrn .lem{margin:calc(var(--s)*1.4) 0}
+.slide.lrn .lem img{width:1.65em;height:1.65em;margin:-.15em 0}
+/* صائد الحروف / المقاطع: خلايا أقصر بنسبة ثابتة */
+.slide.grp .hgrid{flex:0 0 auto;grid-template-rows:none;grid-auto-rows:auto}
+.slide.grp .hcell{aspect-ratio:1/1.12}
+/* اقرأ الكلمات */
+.slide.grp .rgrid{flex:0 0 auto;grid-template-rows:none;grid-auto-rows:calc(var(--s)*24)}
+/* اكتب بإصبعك */
+.slide.grp>.card.trs.fill{padding:calc(var(--s)*3) calc(var(--s)*2)}

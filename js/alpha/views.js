@@ -13,6 +13,7 @@ REN.learn=function(rd,report){
    <div class="snd">الصوت الأول في الكلمة: <b class="fr">${it.snd}</b> ${it.sa?`(${it.sa})`:''}${it.note?`<span class="note">${it.note.replace(/[A-Za-zÉÎ]+/g,m=>`<span class="fr">${m}</span>`)}</span>`:''}</div>
   </div>
   <div class="nav">${(rd.idx>0&&ctx.mode==='act')?'<button class="btn sec" id="pv">→ السابق</button>':''}<button class="btn pri" id="nx">${(ctx.mode==='act'&&rd.idx===rd.n-1)||ctx.mode==='practice'?'أنهيت ✓':'التالي ←'}</button></div>`,it.ar);
+ $('.slide').classList.add('grp','lrn');
  $('#a1').onclick=()=>speak(it.sp);$('#a2').onclick=()=>speak(it.w);
  later(()=>speak(it.sp),300);
  $('#nx').onclick=()=>{sTap();report(true)};
@@ -67,7 +68,7 @@ REN.hunt=function(rd,report){
  const it=D[rd.L],{cells,k}=huntCells(rd.L,rd.up);let found=0,bad=0,locked=false;
  shell(ACTS[1].pill,`<div class="hbar"><span class="tx">استمع ثم ابحث عن الحرف</span><button class="ab2 sp" id="hs">🔊</button><span class="hc" id="hc">0 / ${k}</span></div>
   <div class="hgrid">${cells.map((c,i)=>`<button class="hcell" data-i="${i}" style="${cst()}" ${QA&&c.ok?'data-ok="1"':''}>${c.t}</button>`).join('')}</div>`,'');
- $('.slide').classList.add('th-h'+(ctx.i%4));
+ $('.slide').classList.add('grp','th-h'+(ctx.i%4));
  $('#hs').onclick=()=>speak(it.sp);
  later(()=>speak(it.sp),300);
  const bs=[...document.querySelectorAll('.hcell')];
@@ -129,6 +130,7 @@ REN.trace=function(rd,report){
   <svg id="tsv" viewBox="0 0 100 120">${lines}${st.map(d=>`<path class="bg" d="${d}"/>`).join('')}${st.map(d=>`<path class="fg" d="${d}" style="stroke-dasharray:0 9999;visibility:hidden"/>`).join('')}<g id="mk"></g><circle id="dm" r="4.5" fill="#f59f00" visibility="hidden"/></svg></div>
   <div class="aud"><button class="ab" id="demo">▶ شاهد الطريقة</button><button class="ab" id="spk">🔊</button><button class="ab" id="rst">↻ أعد</button></div>
   <div class="aud"><button class="btn" id="skip" hidden>تخطَّ هذا الحرف ←</button></div>`,'');
+ $('.slide').classList.add('grp');
  const sv=$('#tsv'),bg=[...sv.querySelectorAll('.bg')],fg=[...sv.querySelectorAll('.fg')],mk=$('#mk'),dm=$('#dm');
  const lens=bg.map(p=>p.getTotalLength());let si=0,cur=0,down=false,raf=0,fails=0,miss=0,fin=false,skipped=false;
  const P=(i,l)=>bg[i].getPointAtLength(l);
