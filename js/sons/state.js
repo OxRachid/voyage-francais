@@ -9,10 +9,10 @@ const VOW=[
  {v:'é',ar:'القسم السادس',tip:'يُنطق تقريبًا مثل «إيه»'}
 ];
 const CONS=['b','c','d','f','g','h','j','k','l','m','n','p','r','s','t','v','w','x','y','z'];
-const okCV=(c,v)=>c==='x'?v==='i':c==='y'?'aoé'.includes(v):c==='w'?v!=='u':true;
-const VSP={a:'a',o:'o',i:'i',u:'u',e:'é',é:'é'};
+const okCV=(c,v)=>c==='x'?v==='i':c==='y'?'aoé'.includes(v):c==='w'?(v!=='u'&&v!=='e'):true;
+const VSP={a:'a',o:'o',i:'i',u:'u',e:'eu',é:'é'};
 const VINTRO={a:'a',o:'o',i:'i',u:'u',e:'e',é:'et'};
-const PHO={co:'koh',ko:'kau',cu:'kû',ku:'kû',zu:'zue',fo:'faux',lo:'lot',wa:'oie',wi:'oui',we:'wé',wé:'wé',wo:'wo',ya:'ya',yo:'yo',yé:'yé',ja:'jà',jo:'jô'};
+const PHO={co:'koh',ko:'kau',cu:'kû',ku:'kû',zu:'zue',fo:'faux',lo:'lot',wa:'oie',wi:'oui',wé:'wé',he:'e',hé:'hé',wo:'wo',ya:'ya',yo:'yo',yé:'yé',ja:'jà',jo:'jô'};
 function cph(c,v){const soft='eéi'.includes(v);
  if(c==='c')return soft?'s':'k';if(c==='g')return soft?'j':'g';if(c==='q')return 'k';
  if(c==='x')return 'ks';if(c==='y')return 'i';if(c==='w')return 'ou';return c}

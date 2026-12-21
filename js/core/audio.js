@@ -19,20 +19,28 @@ function lv(){try{const vs=speechSynthesis.getVoices();if(!vs.length)return;vRea
  FRV=vs.find(v=>/^fr[-_]fr/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;noFr=!FRV;const n=$('#vn');if(n)n.hidden=!noFr}catch(e){}}
 if('speechSynthesis' in window){lv();speechSynthesis.onvoiceschanged=lv}
 /* ===== أصوات حقيقية مسجّلة (assets/audio) — وإن لم يوجد الملف نرجع لصوت الجهاز ===== */
-const REC=new Set('a be ce de eu effe ge hache i ji ka elle emme enne eau pe ku erre esse the u ve double_ve ixe i_grec zede avion ballon chat dauphin elephant fromage gateau hibou ile jambe kiwi lune maison nez orange pomme quatre robot soleil tortue usine velo wagon xylophone yoyo zebre majuscule minuscule'.split(' '));
+const REC=new Set('a alibi ami avion ba baba ballon be bebe beu bi bo bu cafe ce cela ceu chat ci cinema co coco cola cu da dada dauphin de demi deu devenu di do dodo domino double_ve du e eau effe elephant elle emme enne epi erre esse et eu fa fe feu fi fo fromage fu ga gateau ge geu gi go gu hache he hibou ho hu i i_grec ici ile ixe ja jambe je jeu ji jo ju judo ka karate ke keu ki kiwi ko ku la lama lavabo le leu li lo loto lu lune ma maison majuscule mama me menu meu mi midi mini minuscule mo moto mu na nana ne neu nez ni no nu o oie opera orange pa papa pe pedalo peu pi po pomme pu puma quatre ra re reu ri ro robot ru sa salami se seu si so sofa soleil su sumo ta tata taxi te tele tenu teu the ti tipi to tortue tu tuba tutu u usine va ve velo venu veu vi vo vu wagon we wi wo xi xylophone ya ye yo yoyo za ze zebre zebu zede zeu zi zo zu'.split(' '));
+/* نصوص تُكتب بإملاء خاص لتنطقها محركات الجهاز، وملفها المسجّل باسم المقطع الأصلي */
+const AUA={koh:'co',kau:'ko',lot:'lo',faux:'fo',zue:'zu',oui:'wi',ksi:'xi'};
 function recSlug(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')}
-let RA=null,wd=null;
-function stopRec(){clearTimeout(wd);try{if(RA){RA.onplaying=RA.onerror=null;RA.pause()}}catch(e){}}
+/* النص ← قائمة ملفات (مقطع واحد أو عدة مقاطع مفصولة بـ |). إن نقص ملف واحد نرجع للنطق الآلي للكلمة كلها */
+function recParts(t){const ks=[];for(const p of String(t).split('|')){let k=recSlug(p);k=AUA[k]||k;if(!REC.has(k))return null;ks.push(k)}return ks.length?ks:null}
+let RA=null,RB=null,wd=null;
+function stopRec(){clearTimeout(wd);for(const e of [RA,RB]){try{if(e){e.onplaying=e.onended=e.onerror=null;e.pause()}}catch(x){}}}
+function mkAud(){const a=new Audio();a.preload='auto';return a}
 function playRec(t,tok,fallback){
- if(String(t).indexOf('|')>-1)return false;
- const k=recSlug(t);if(!REC.has(k))return false;
- try{stopRec();if(!RA)RA=new Audio();const a=RA;let done=false;
-  /* أي فشل (خطأ، رفض تشغيل، أو صمت أكثر من 1.5 ث) ← نعيد بناء العنصر ونرجع لصوت الجهاز */
-  const fail=()=>{if(done||tok!==spTok)return;done=true;clearTimeout(wd);try{a.onplaying=a.onerror=null;a.pause();a.removeAttribute('src');a.load()}catch(e){}if(RA===a)RA=null;fallback()};
-  a.onplaying=()=>{done=true;clearTimeout(wd)};a.onerror=fail;wd=setTimeout(fail,1500);
-  a.src='assets/audio/'+k+'.mp3';
-  const p=a.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='AbortError')return;fail()});
-  return true}catch(e){return false}}
+ const ks=recParts(t);if(!ks)return false;
+ try{stopRec();if(!RA)RA=mkAud();if(!RB)RB=mkAud();
+  let i=0,done=false,cur=RA,nxt=RB;
+  const src=k=>'assets/audio/'+k+'.mp3';
+  /* أي فشل (خطأ، رفض تشغيل، أو صمت أكثر من 1.5 ث) ← نعيد بناء العنصرين ونرجع لصوت الجهاز */
+  const fail=()=>{if(done||tok!==spTok)return;done=true;clearTimeout(wd);stopRec();RA=RB=null;fallback()};
+  const prep=(el,k)=>{el.onerror=fail;el.src=src(k)};
+  const play=()=>{if(tok!==spTok)return;clearTimeout(wd);wd=setTimeout(fail,1500);
+   cur.onplaying=()=>clearTimeout(wd);
+   cur.onended=()=>{if(tok!==spTok)return;if(i+1>=ks.length){done=true;return}i++;const o=cur;cur=nxt;nxt=o;play();if(i+1<ks.length)prep(nxt,ks[i+1])};
+   const p=cur.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='AbortError')return;fail()})};
+  prep(cur,ks[0]);if(ks.length>1)prep(nxt,ks[1]);play();return true}catch(e){return false}}
 let spTok=0,curU=null,lastT='',lastAt=0;
 function speak(t,slow){
  const nat=window.AndroidTTS;
