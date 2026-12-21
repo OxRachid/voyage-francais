@@ -84,6 +84,9 @@ function world(){
   L.cold.style.opacity=s*.9;L.snow.style.opacity=Math.min(1,s+e*.5);L.fog.style.opacity=Math.min(1,e*.95+s*.2);
   for(const k in L){const v=parseFloat(L[k].style.opacity)||0;L[k].classList.toggle('off',v<.02)}};
  pw.addEventListener('scroll',()=>{if(!raf)raf=requestAnimationFrame(wx)},{passive:true});
+ /* توفير الطاقة: نجمّد حركة الطقس الزخرفية بعد 15 ثانية دون لمس، وتعود فور اللمس */
+ let idleT=null;const wake=()=>{host.classList.remove('idle');clearTimeout(idleT);idleT=setTimeout(()=>{if(host.isConnected)host.classList.add('idle')},15000)};
+ ['pointerdown','touchstart','wheel'].forEach(ev=>host.addEventListener(ev,wake,{passive:true}));pw.addEventListener('scroll',wake,{passive:true});wake();
  /* بدء */
  let flying=false,skip=null,at=curOf();
  refresh(true);placePico(at);bub.textContent=msg();focus(at);wx();
