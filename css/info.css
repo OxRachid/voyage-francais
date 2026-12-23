@@ -21,3 +21,6 @@
 .ibox li.star::before{background:#f5b301;content:"★"}
 .ibox .ft{flex:none;padding:calc(var(--s)*3) calc(var(--s)*5) calc(var(--s)*4);background:var(--b)}
 .ibox .btn{color:#fff;width:100%;background:var(--d);box-shadow:0 4px 0 rgba(0,0,0,.2)}
+
+.ibox .snd{margin-top:calc(var(--s)*2.5);width:100%;border:0;background:transparent;color:var(--d);font:700 calc(var(--s)*3.1) inherit;font-family:inherit;opacity:.8;padding:calc(var(--s)*1.5) 0;text-decoration:underline}
+.ibox .slog{margin:calc(var(--s)*1.5) 0 0;font:600 calc(var(--s)*2.5)/1.5 monospace;direction:ltr;text-align:left;color:#486581;white-space:pre-wrap;word-break:break-all;max-height:calc(var(--s)*22);overflow:auto;background:#fff;border-radius:calc(var(--s)*2);padding:calc(var(--s)*2)}

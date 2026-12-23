@@ -25,22 +25,58 @@ const AUA={koh:'co',kau:'ko',lot:'lo',faux:'fo',zue:'zu',oui:'wi',ksi:'xi'};
 function recSlug(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')}
 /* النص ← قائمة ملفات (مقطع واحد أو عدة مقاطع مفصولة بـ |). إن نقص ملف واحد نرجع للنطق الآلي للكلمة كلها */
 function recParts(t){const ks=[];for(const p of String(t).split('|')){let k=recSlug(p);k=AUA[k]||k;if(!REC.has(k))return null;ks.push(k)}return ks.length?ks:null}
+/* ===== سجلّ تشخيص صغير + إعادة تهيئة ذاتية للصوت ===== */
+const ALOG=[];let failN=0,lastRst=0;
+function alog(m){try{ALOG.push(new Date().toTimeString().slice(0,8)+' '+m);if(ALOG.length>40)ALOG.shift()}catch(e){}}
+function audioStatus(){return ['ctx='+(AC?AC.state:'none'),'tts='+(window.AndroidTTS?'native':('speechSynthesis' in window?'web':'none')),'buf='+(bufBad?'off':(BUFN+' cached')),'fails='+failN].join(' · ')}
+function audioReset(why){
+ alog('reset '+(why||''));lastRst=Date.now();failN=0;
+ try{stopRec()}catch(e){}RA=RB=null;BUF.clear();BUFN=0;
+ try{if(AC){const c=AC;AC=null;c.close&&c.close().catch(()=>{})}}catch(e){}
+ try{if(window.AndroidTTS){AndroidTTS.stop();if(AndroidTTS.reset)AndroidTTS.reset()}else if('speechSynthesis' in window){speechSynthesis.cancel();speechSynthesis.resume()}}catch(e){}
+ ac()}
+function recFailed(){failN++;if(failN>=2&&Date.now()-lastRst>20000)audioReset('auto')}
+/* ===== تشغيل عبر Web Audio (الأدق توقيتاً، ولا يستهلك عناصر وسائط، ونفس المسار الذي تعمل به النغمات) ===== */
+const BUF=new Map();let BUFN=0,bufBad=false,bufOK=false,bufErr=0,SRC=[];
+function loadBuf(k){let p=BUF.get(k);if(p)return p;
+ const ctx=ac();if(!ctx)return Promise.reject(new Error('noctx'));
+ p=fetch('assets/audio/'+k+'.mp3').then(r=>{if(!r.ok)throw new Error('http'+r.status);return r.arrayBuffer()})
+  .then(ab=>new Promise((res,rej)=>{const r=ctx.decodeAudioData(ab,res,rej);if(r&&r.catch)r.catch(rej)}))
+  .then(b=>{BUFN++;return b});
+ BUF.set(k,p);p.catch(()=>BUF.delete(k));return p}
+function stopBuf(){for(const x of SRC){try{x.onended=null;x.stop()}catch(e){}}SRC=[]}
+function playBuf(ks,t,tok,elementPath){
+ const ctx=ac();if(!ctx)return false;
+ const go=()=>Promise.all(ks.map(loadBuf)).then(bs=>{
+  if(tok!==spTok)return;
+  if(ctx!==AC||ctx.state!=='running')throw new Error('ctx '+ctx.state);
+  stopBuf();let at=ctx.currentTime+.02;
+  for(const b of bs){const x=ctx.createBufferSource();x.buffer=b;x.connect(ctx.destination);x.start(at);at+=b.duration;SRC.push(x)}
+  bufOK=true;bufErr=0;failN=0;alog('buf '+t)});
+ const run=ctx.state==='running'?go():Promise.resolve(ctx.resume()).catch(()=>{}).then(go);
+ run.catch(e=>{if(tok!==spTok)return;alog('buf fail '+t+' '+(e&&e.message));if(!bufOK&&++bufErr>=2)bufBad=true;elementPath()});
+ return true}
 let RA=null,RB=null,wd=null;
-function stopRec(){clearTimeout(wd);for(const e of [RA,RB]){try{if(e){e.onplaying=e.onended=e.onerror=null;e.pause()}}catch(x){}}}
+function stopRec(){clearTimeout(wd);stopBuf();for(const e of [RA,RB]){try{if(e){e.onplaying=e.onended=e.onerror=null;e.pause()}}catch(x){}}}
 function mkAud(){const a=new Audio();a.preload='auto';return a}
-function playRec(t,tok,fallback){
- const ks=recParts(t);if(!ks)return false;
+function playEl(ks,t,tok,fallback){
  try{stopRec();if(!RA)RA=mkAud();if(!RB)RB=mkAud();
   let i=0,done=false,cur=RA,nxt=RB;
   const src=k=>'assets/audio/'+k+'.mp3';
   /* أي فشل (خطأ، رفض تشغيل، أو صمت أكثر من 1.5 ث) ← نعيد بناء العنصرين ونرجع لصوت الجهاز */
-  const fail=()=>{if(done||tok!==spTok)return;done=true;clearTimeout(wd);stopRec();RA=RB=null;fallback()};
+  const fail=()=>{if(done||tok!==spTok)return;done=true;clearTimeout(wd);stopRec();RA=RB=null;alog('el fail '+t);recFailed();fallback()};
   const prep=(el,k)=>{el.onerror=fail;el.src=src(k)};
   const play=()=>{if(tok!==spTok)return;clearTimeout(wd);wd=setTimeout(fail,1500);
-   cur.onplaying=()=>clearTimeout(wd);
+   cur.onplaying=()=>{clearTimeout(wd);failN=0};
    cur.onended=()=>{if(tok!==spTok)return;if(i+1>=ks.length){done=true;return}i++;const o=cur;cur=nxt;nxt=o;play();if(i+1<ks.length)prep(nxt,ks[i+1])};
    const p=cur.play();if(p&&p.catch)p.catch(e=>{if(e&&e.name==='AbortError')return;fail()})};
-  prep(cur,ks[0]);if(ks.length>1)prep(nxt,ks[1]);play();return true}catch(e){return false}}
+  alog('el '+t);prep(cur,ks[0]);if(ks.length>1)prep(nxt,ks[1]);play();return true}catch(e){return false}}
+function playRec(t,tok,fallback){
+ const ks=recParts(t);if(!ks)return false;
+ stopRec();
+ if(!bufBad&&window.fetch&&(window.AudioContext||window.webkitAudioContext)&&playBuf(ks,t,tok,()=>{if(!playEl(ks,t,tok,fallback))fallback()}))return true;
+ return playEl(ks,t,tok,fallback)}
+
 let spTok=0,curU=null,lastT='',lastAt=0;
 function speak(t,slow){
  const nat=window.AndroidTTS;

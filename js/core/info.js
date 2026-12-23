@@ -10,6 +10,7 @@ beach:{e:'🐚',t:'Les Sons',sub:'من الحروف إلى المقاطع',
 function showInfo(env){const d=INFO[env],t=ETHEME[env];if(!d||!t)return;
  document.querySelector('.modal')?.remove();
  const m=document.createElement('div');m.className='modal imodal';
- m.innerHTML=`<div class="mbox ibox" style="--ea:${t.ea};--eb:${t.eb};--ed:${t.ed}"><div class="top" data-e="${d.e}"><h3 class="fr">${d.t}</h3><small>${d.sub}</small></div><div class="scr"><p class="intro">${d.intro}</p><h4>تعليمات للمرافق</h4><ol>${d.tips.map(x=>x[0]==='*'?`<li class="star">${x.slice(1)}</li>`:`<li>${x}</li>`).join('')}</ol></div><div class="ft"><button class="btn" id="icl">فهمت</button></div></div>`;
- document.body.appendChild(m);m.querySelector('#icl').onclick=()=>{sTap();m.remove()};m.onclick=e=>{if(e.target===m)m.remove()}}
+ m.innerHTML=`<div class="mbox ibox" style="--ea:${t.ea};--eb:${t.eb};--ed:${t.ed}"><div class="top" data-e="${d.e}"><h3 class="fr">${d.t}</h3><small>${d.sub}</small></div><div class="scr"><p class="intro">${d.intro}</p><h4>تعليمات للمرافق</h4><ol>${d.tips.map(x=>x[0]==='*'?`<li class="star">${x.slice(1)}</li>`:`<li>${x}</li>`).join('')}</ol><button class="snd" id="isn">🔊 الصوت متوقف؟ أعد تهيئته</button><pre class="slog" id="isl" hidden></pre></div><div class="ft"><button class="btn" id="icl">فهمت</button></div></div>`;
+ document.body.appendChild(m);m.querySelector('#isn').onclick=()=>{audioReset('manual');const l=m.querySelector('#isl');l.hidden=false;l.textContent='تمت إعادة التهيئة ✓  '+audioStatus()+'\n'+ALOG.slice(-5).join('\n');setTimeout(()=>speak('Avion'),250)};
+ m.querySelector('#icl').onclick=()=>{sTap();m.remove()};m.onclick=e=>{if(e.target===m)m.remove()}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.tbn[data-info]');if(b){sTap();showInfo(b.dataset.info)}});

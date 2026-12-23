@@ -61,17 +61,46 @@ jobs:
 
           public class MainActivity extends BridgeActivity {
             private TextToSpeech tts;
-            private boolean ready = false;
+            private volatile boolean ready = false;
+            private volatile String pending = null;
+            private volatile float pendingRate = 0.85f;
+            private volatile long initAt = 0;
+
+            /* (إعادة) تشغيل محرك النطق: يعالج حالة توقفه فجأة أثناء الاستخدام */
+            private void initTts() {
+              ready = false;
+              initAt = System.currentTimeMillis();
+              runOnUiThread(() -> {
+                try {
+                  if (tts != null) { try { tts.stop(); tts.shutdown(); } catch (Exception e) {} }
+                  tts = new TextToSpeech(getApplicationContext(), status -> {
+                    if (status == TextToSpeech.SUCCESS) {
+                      try { tts.setLanguage(Locale.FRANCE); } catch (Exception e) {}
+                      ready = true;
+                      String p = pending;
+                      if (p != null) { pending = null; doSpeak(p, pendingRate, true); }
+                    }
+                  });
+                } catch (Exception e) {}
+              });
+            }
+
+            private boolean doSpeak(String text, float rate, boolean flush) {
+              try {
+                tts.setLanguage(Locale.FRANCE);
+                tts.setSpeechRate(rate);
+                if (flush) tts.stop();
+                else tts.playSilentUtterance(150, TextToSpeech.QUEUE_ADD, "gap");
+                return tts.speak(text, TextToSpeech.QUEUE_ADD, null, "u" + System.nanoTime()) == TextToSpeech.SUCCESS;
+              } catch (Exception e) {
+                return false;
+              }
+            }
 
             @Override
             public void onCreate(Bundle savedInstanceState) {
               super.onCreate(savedInstanceState);
-              tts = new TextToSpeech(getApplicationContext(), status -> {
-                if (status == TextToSpeech.SUCCESS) {
-                  tts.setLanguage(Locale.FRANCE);
-                  ready = true;
-                }
-              });
+              initTts();
             }
 
             @Override
@@ -84,24 +113,35 @@ jobs:
 
             @Override
             public void onDestroy() {
-              if (tts != null) { tts.stop(); tts.shutdown(); }
+              try { if (tts != null) { tts.stop(); tts.shutdown(); } } catch (Exception e) {}
               super.onDestroy();
             }
 
             class TtsBridge {
               @JavascriptInterface
               public void speak(String text, float rate, boolean flush) {
-                if (!ready) return;
-                tts.setLanguage(Locale.FRANCE);
-                tts.setSpeechRate(rate);
-                if (flush) tts.stop();
-                else tts.playSilentUtterance(150, TextToSpeech.QUEUE_ADD, "gap");
-                tts.speak(text, TextToSpeech.QUEUE_ADD, null, "u" + System.nanoTime());
+                if (!ready) {
+                  /* لم يجهز بعد: نحفظ النص ليُنطق فور الجاهزية، ونعيد التشغيل إن طالت المدة */
+                  if (flush) { pending = text; pendingRate = rate; }
+                  if (System.currentTimeMillis() - initAt > 3000) initTts();
+                  return;
+                }
+                if (!doSpeak(text, rate, flush) && flush) {
+                  /* فشل النطق (انقطع المحرك): نعيد تشغيله وننطق النص بعدها */
+                  pending = text; pendingRate = rate;
+                  initTts();
+                }
+              }
+
+              @JavascriptInterface
+              public void reset() {
+                pending = null;
+                initTts();
               }
 
               @JavascriptInterface
               public void stop() {
-                if (tts != null) tts.stop();
+                try { if (tts != null && ready) tts.stop(); } catch (Exception e) {}
               }
             }
           }
