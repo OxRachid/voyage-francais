@@ -24,7 +24,7 @@ REN.choice=function(rd,report){
  const exam=ctx.mode==='exam',opts=rd.opts;
  shell(pillOf(),`<div class="card fill">${rd.card}</div><div class="opts c${rd.cols}" style="--oh:${rd.oh||22}">${opts.map((o,k)=>`<button class="op" data-k="${k}" ${QA&&o.ok?'data-ok="1"':''}>${o.h}</button>`).join('')}</div>`,(!exam&&rd.kind==='cloze')?rd.arTr:'');
  $('.slide').classList.add('grp');
- {let th=['tile','pill','tint','cut','ring','bubble','tint','train'][ctx.i%8];if(rd.cols===1&&(th==='train'||th==='bubble'))th='ring';if(rd.kind==='whear')th='wsq';$('.slide').classList.add('th-'+th);const tn={wsq:'#f3f0ff',tint:'#ffffff',tile:'#eef5ff',pill:'#eefaf1',sticker:'#fff7e6',cut:'#f5efff',ring:'#fff0ea'}[th];if(tn)document.body.style.setProperty('--pg',tn)}
+ {let th=['tile','pill','tint','cut','ring','bubble','tint','train'][ctx.i%8];if(rd.cols===1&&(th==='train'||th==='bubble'))th='ring';if(rd.kind==='whear'||rd.kind==='cpic')th='wsq';$('.slide').classList.add('th-'+th);const tn={wsq:'#f3f0ff',tint:'#ffffff',tile:'#eef5ff',pill:'#eefaf1',sticker:'#fff7e6',cut:'#f5efff',ring:'#fff0ea'}[th];if(tn)document.body.style.setProperty('--pg',tn)}
  if(rd.say){wireAudio(rd.say);later(()=>speak(rd.say),300)}
  const bs=[...document.querySelectorAll('.op')];let tries=0,locked=false;
  bs.forEach(b=>b.onclick=()=>{

@@ -1,5 +1,5 @@
 'use strict';
-const JGO=[()=>map(),()=>smap()];
+const JGO=[()=>map(),()=>smap(),()=>cmap()];
 function world(){
  curEnv=null;ctx=null;S.fx=S.fx||{};
  const PANO_W=3836,PANO_H=1344,Z=1.45,PS=124;

@@ -2,7 +2,7 @@
 /* ===================== عناصر مشتركة ===================== */
 let ctx=null;
 let curEnv=null;
-const ETHEME={nature:{ea:'#9bd58a',eb:'#eaf6e3',eb2:'#f4faf0',ed:'#3b8a35',d:['🌿','🍃','🌼','🌳','🦋','🌸']},beach:{ea:'#6cc9da',eb:'#e2f4f8',eb2:'#f0fafc',ed:'#1b7a92',d:['🐚','🌊','🦀','🐠','⭐','🪸']}};
+const ETHEME={nature:{ea:'#9bd58a',eb:'#eaf6e3',eb2:'#f4faf0',ed:'#3b8a35',d:['🌿','🍃','🌼','🌳','🦋','🌸']},desert:{ea:'#f0b95a',eb:'#fdf0d3',eb2:'#fff7e6',ed:'#a8650b',d:['🌵','🐪','☀️','🏜️','🦂','🌴']},beach:{ea:'#6cc9da',eb:'#e2f4f8',eb2:'#f0fafc',ed:'#1b7a92',d:['🐚','🌊','🦀','🐠','⭐','🪸']}};
 let decoEnv=null;
 function envPg(){const b=document.body;
  if(curEnv&&typeof PGTINT!=='undefined')b.style.setProperty('--pg',PGTINT[curEnv]);else b.style.removeProperty('--pg');
