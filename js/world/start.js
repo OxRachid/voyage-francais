@@ -32,6 +32,7 @@ function resetJ(j){
  S.games=S.games||{};S.tu=S.tu||{};S.weak=S.weak||{};
  if(j===0){S.secs={};S.final=null;S.seen={};Object.keys(S.weak).forEach(k=>{if(k.length===1)delete S.weak[k]});
   Object.keys(S.games).forEach(k=>{if(!/^s(catch|bubble)/.test(k))delete S.games[k]});Object.keys(S.tu).forEach(k=>{if(/^A/.test(k))delete S.tu[k]})}
+ else if(j===2){S.j3=null;Object.keys(S.games).forEach(k=>{if(/^cgame/.test(k))delete S.games[k]});Object.keys(S.tu).forEach(k=>{if(/^C/.test(k))delete S.tu[k]})}
  else{S.j2=null;Object.keys(S.weak).forEach(k=>{if(k.length>1)delete S.weak[k]});
   Object.keys(S.games).forEach(k=>{if(/^s(catch|bubble)/.test(k))delete S.games[k]});Object.keys(S.tu).forEach(k=>{if(/^S/.test(k))delete S.tu[k]})}
  save();
@@ -41,7 +42,7 @@ function askReset(j){
  o.innerHTML=`<div class="mbox"><div class="mp">${PARROT}</div><h3>هل تريد بدء هذه الرحلة من جديد؟</h3><p>سيُمحى ما أنجزته في هذه الرحلة فقط: النجوم والأقسام والاختبارات، ولن تعود إليها.</p><div class="row"><button class="btn go" id="mn">لا، أكمل رحلتي</button><button class="btn warn" id="my">نعم، ابدأ من جديد</button></div></div>`;
  document.body.appendChild(o);
  $('#mn').onclick=()=>{sTap();o.remove()};
- $('#my').onclick=()=>{o.remove();resetJ(j);sSoft();j===0?map():smap();toast('تمّت إعادة الرحلة من البداية 🌱','info',2200)};
+ $('#my').onclick=()=>{o.remove();resetJ(j);sSoft();[map,smap,cmap][j]();toast('تمّت إعادة الرحلة من البداية 🌱','info',2200)};
 }
 function teacherGate(key,onOk,msg){
  const o=document.createElement('div');o.className='modal';o.id='tg';document.body.appendChild(o);
