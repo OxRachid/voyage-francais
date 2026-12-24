@@ -5,8 +5,9 @@ function world(){
  const PANO_W=3836,PANO_H=1344,Z=1.45,PS=124;
  const BUILT=JOURNEYS.filter(x=>x.built).length;
  const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
- if(jOpen(1)&&!S.fx.f1&&(JOURNEYS[1].done()>0||rm)){S.fx.f1=1;save()}
- let hold=jOpen(1)&&!S.fx.f1;           // رحلة الأصوات تنتظر مشهد الطيران
+ for(const j of [1,2])if(j<JOURNEYS.filter(x=>x.built).length&&jOpen(j)&&!S.fx['f'+j]&&(JOURNEYS[j].done()>0||rm)){S.fx['f'+j]=1;save()}
+ /* hold = رقم الرحلة التي تنتظر مشهد طيران الببغاء إليها (0 = لا شيء) */
+ let hold=[1,2].find(j=>jOpen(j)&&!S.fx['f'+j])||0;
  const started=Object.keys(S.secs).length>0||JOURNEYS[1].done()>0;
  view('','<div class="wmhost" id="wmh"></div>');document.body.classList.add('home');navSync();
  $('#hd').innerHTML='';
@@ -14,7 +15,7 @@ function world(){
  const R=host.attachShadow({mode:'open'});
  const q=s=>R.querySelector(s),qa=s=>R.querySelectorAll(s);
  const rnd=(a,b)=>a+Math.random()*(b-a);
- const open=j=>j<BUILT&&jOpen(j)&&!(hold&&j===1);
+ const open=j=>j<BUILT&&jOpen(j)&&!(hold&&j===hold);
  const curOf=()=>{let c=0;for(let j=0;j<BUILT;j++)if(open(j))c=j;return c};
  const stOf=i=>i>=BUILT?'soon':!open(i)?'lock':jDone(i)?'done':i===curOf()?'next':'open';
  const blobs=[[2,22,52],[38,6,50],[56,30,50],[0,52,46],[30,46,56],[60,58,44],[18,30,46]];
@@ -98,21 +99,21 @@ function world(){
  Promise.all([...R.querySelectorAll('img')].map(im=>im.decode?im.decode().catch(()=>{}):Promise.resolve())).then(()=>requestAnimationFrame(reveal));setTimeout(()=>{if(host.style.opacity==='0')reveal()},1500);
  /* مشهد الطيران لمرة واحدة */
  if(hold){
-  S.fx.f1=1;save();at=0;placePico(0);focus(0);bub.textContent='🎉 أحسنت!';
+  const H=hold;S.fx['f'+H]=1;save();at=H-1;placePico(H-1);focus(H-1);bub.textContent='🎉 أحسنت!';
   const tm=[];let done=false,rid=0;flying=true;
   const finish=()=>{if(done)return;done=true;tm.forEach(clearTimeout);cancelAnimationFrame(rid);skip=null;if(!host.isConnected)return;
-   hold=false;refresh();at=curOf();placePico(at);pk.style.transform='';focus(at);wx();pimg.src=PICOI.land;bub.style.opacity=1;bub.textContent=msg();pk.classList.add('hop');
+   hold=0;refresh();at=curOf();placePico(at);pk.style.transform='';focus(at);wx();pimg.src=PICOI.land;bub.style.opacity=1;bub.textContent=msg();pk.classList.add('hop');
    setTimeout(()=>{if(host.isConnected)pimg.src=PICOI.stand},520);flying=false};
   skip=finish;
-  tm.push(setTimeout(()=>{if(done)return;hold=false;refresh();},900));       // يزول القفل والضباب بنعومة
+  tm.push(setTimeout(()=>{if(done)return;hold=0;refresh();},900));       // يزول القفل والضباب بنعومة
   tm.push(setTimeout(()=>{if(done||!host.isConnected)return;
-   const a=picoAt(0),b=picoAt(1),dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),dur=Math.max(2600,Math.min(4400,dist*2.6)),arc=Math.max(110,dist*.12),dir=dx<0?-1:1,seq=['fly1','fly2','fly3','fly2'];
-   const S0={x:pw.scrollLeft,y:pw.scrollTop},S1=scrollFor(1);let t0=0,last='';bub.style.opacity=0;
+   const a=picoAt(H-1),b=picoAt(H),dx=b.x-a.x,dy=b.y-a.y,dist=Math.hypot(dx,dy),dur=Math.max(2600,Math.min(4400,dist*2.6)),arc=Math.max(110,dist*.12),dir=dx<0?-1:1,seq=['fly1','fly2','fly3','fly2'];
+   const S0={x:pw.scrollLeft,y:pw.scrollTop},S1=scrollFor(H);let t0=0,last='';bub.style.opacity=0;
    const step=ts=>{if(done||!host.isConnected)return;if(!t0)t0=ts;const u=Math.min(1,(ts-t0)/dur),ee=u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;
     const x=dx*ee,y=dy*ee-Math.sin(Math.PI*ee)*arc;pk.style.transform=`translate3d(calc(var(--k)*${x}px),calc(var(--k)*${y}px),0) scale(${1+Math.sin(Math.PI*ee)*.12}) scaleX(${dir})`;
     const nm=u>.93?'land':seq[Math.floor((ts-t0)/105)%4];if(nm!==last){last=nm;pimg.src=PICOI[nm]}
     pw.scrollLeft=S0.x+(S1.x-S0.x)*ee;pw.scrollTop=S0.y+(S1.y-S0.y)*ee;
-    if(u<1)rid=requestAnimationFrame(step);else{finish();jPlay(1)}};
+    if(u<1)rid=requestAnimationFrame(step);else{finish();jPlay(H)}};
    rid=requestAnimationFrame(step)},1700));
  }
 }

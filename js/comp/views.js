@@ -53,7 +53,7 @@ REN.csent=function(rd,report){
  document.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{
   if(locked||b.disabled)return;const i=+b.dataset.i;
   if(s[i]===s[pos]){sl[pos].textContent=s[pos];sl[pos].classList.remove('q');sl[pos].classList.add('on');b.disabled=true;b.classList.add('used');sPop();pos++;
-   if(pos>=s.length){locked=true;markGood(rd.L);toast(pick(PRAISE),'ok');later(()=>report(bad===0),1500)}}
+   if(pos>=s.length){locked=true;markGood(rd.L);toast(pick(PRAISE),'ok');later(()=>speak(txt),600);later(()=>report(bad===0),3000)}}
   else{bad++;sSoft();shake(b);markWeak(rd.L);if(ctx.mode==='exam')ctx.wrongL.push(rd.L);toast('استمع إلى الجملة مرة أخرى 👂','info',1300)}
  });
 };
@@ -62,10 +62,30 @@ REN.cmeet=function(rd,report){
  const w=rd.w,c=rd.hl?SYN3(w):'';
  shell(ctx.pill,`<div class="card fill lc"><div class="hint">الكلمة ${rd.i+1} من ${rd.n}</div>
    <div class="em lem">${stk(w)}</div>
-   <div class="wb"><div class="cwr">${kw(w,c,w.length>7?9.4:11)}</div><button class="ab2 sp" id="a2">🔊</button></div></div>
+   <div class="wb"><div class="cwr">${aw(w,c,w.length>7?9.4:11)}</div><button class="ab2 sp" id="a2">🔊</button></div></div>
   <div class="nav">${rd.i>0?'<button class="btn sec" id="pv">→ السابق</button>':''}<button class="btn pri" id="nx">${rd.i===rd.n-1?'أنهيت ✓':'التالي ←'}</button></div>`,AR3[w]);
  $('.slide').classList.add('grp','lrn');
  $('#a2').onclick=()=>speak(w);
  const pv=$('#pv');if(pv)pv.onclick=()=>{sTap();ctx.i-=1;cnext()};
  $('#nx').onclick=()=>{sTap();report(true)};
+};
+
+/* الحوار الشفوي (ص6 من الكتاب): الببغاء يسأل، والطفل يجيب باختيار المكان الصحيح */
+REN.cdlg=function(rd,report){
+ const d=rd.d;let bad=0,locked=false;
+ shell(ctx.pill,`<div class="dlg">
+   <div class="dsc"><span class="dem">${d.e}</span><span class="dpin">📍</span>${stk(d.p)}</div>
+   <div class="dq"><span class="dpr">${PARROT}</span><div class="dbub fr"><span>${d.q}</span><button class="ab2 sp" id="dq" aria-label="sound">🔊</button></div></div>
+   <div class="da"><div class="dbub me fr">${d.a} <b class="q" id="bl">؟</b></div></div>
+  </div>
+  <div class="opts c1 dopt" style="--oh:12">${rd.opts.map((o,k)=>`<button class="op" data-k="${k}" ${QA&&o.ok?'data-ok="1"':''}>${o.h}</button>`).join('')}</div>`,'');
+ $('.slide').classList.add('grp');
+ $('#dq').onclick=()=>speak(d.q);
+ const full=`${d.a} ${PLC3[d.p]}.`;
+ document.querySelectorAll('.op').forEach(b=>b.onclick=()=>{
+  if(locked||b.disabled)return;const o=rd.opts[+b.dataset.k];
+  if(o.ok){locked=true;b.classList.add('good');sOk();const bl=$('#bl');if(bl){bl.textContent=PLC3[d.p];bl.classList.add('on')}
+   markGood(rd.L);toast(pick(PRAISE),'ok');later(()=>speak(full),600);later(()=>report(bad===0),3000)}
+  else{bad++;b.classList.add('bad');b.disabled=true;sSoft();shake(b);markWeak(rd.L);if(ctx.mode==='exam'&&bad===1)ctx.wrongL.push(rd.L);toast('انظر إلى الصورة ثم حاول مرة أخرى 💪','info',1400)}
+ });
 };

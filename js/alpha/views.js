@@ -35,7 +35,9 @@ REN.choice=function(rd,report){
    else if(rd.fill){const bl=$('#bl');if(bl){bl.innerHTML=rd.fill;bl.classList.add('on')}}
    markGood(rd.L);
    toast(pick(PRAISE),'ok');
-   later(()=>report(tries===0),exam?900:1500);
+   /* الجملة الكاملة تُنطق بعد لحظة قصيرة من الإجابة الصحيحة */
+   if(rd.full)later(()=>speak(rd.full),600);
+   later(()=>report(tries===0),rd.full?3000:exam?900:1500);
   }else{
    tries++;b.classList.add('bad');b.disabled=true;sSoft();shake(b);markWeak(rd.L);if(exam&&tries===1)ctx.wrongL.push(rd.L);
    if(tries>=2){bs.forEach((x,k)=>{if(opts[k].ok)x.classList.remove('hintp')});0}
