@@ -9,7 +9,7 @@ REN.slearn=function(rd,report){
    <div class="eqp"><div class="eq">${sy(mkS('b',x.v),false)}</div><div class="legend"><i class="dot b"></i> الحرف الصامت &nbsp; <i class="dot r"></i> الصوت</div></div></div>
    <div class="nav"><button class="btn pri" id="nx">التالي ←</button></div>`,'');
   $('.slide').classList.add('grp','lrn');
-  $('#a1').onclick=()=>speak(VINTRO[x.v]);later(()=>speak(VINTRO[x.v]),300);
+  $('#a1').onclick=()=>speak(VINTRO[x.v]);
   $('#nx').onclick=()=>{sTap();report(true)};return;
  }
  shell(ctx.pill,`<div class="card fill lc"><div class="eqp" id="eq"><div class="eq" style="opacity:.45;font-size:calc(var(--s)*5)">المس مقطعًا لتسمعه</div></div>
@@ -59,7 +59,7 @@ REN.sbuild=function(rd,report){
    <div class="brow"><div class="slot" id="slot">؟</div><span class="plus">+</span><div class="vtile fr">${s.v}</div><button class="ab2 sp" id="bs">🔊</button></div></div>
   <div class="tiles" id="tiles">${rd.opts.map((c,k)=>`<button class="ct fr" data-c="${c}" ${QA&&c===s.cs?'data-ok="1"':''}>${c}</button>`).join('')}</div>`,'');
  $('.slide').classList.add('grp');
- $('#bs').onclick=()=>speak(s.ph);later(()=>speak(s.ph),300);
+ $('#bs').onclick=()=>speak(s.ph);
  const slot=$('#slot');
  function attempt(el){
   if(locked)return;
@@ -68,7 +68,7 @@ REN.sbuild=function(rd,report){
    document.querySelector('.brow').classList.add('joined');toast(pick(PRAISE),'ok');
    later(()=>report(tries===0),1500);
   }else{
-   tries++;sSoft();markWeak(s.t);if(ctx.mode==='exam')ctx.wrongL.push(s.t);shake(el);el.style.transform='';later(()=>speak(s.ph),700);
+   tries++;sSoft();markWeak(s.t);if(ctx.mode==='exam')ctx.wrongL.push(s.t);shake(el);el.style.transform='';
    if(tries>=2){const c=[...document.querySelectorAll('.ct')].find(b=>b.dataset.c===s.cs);if(c)c.classList.remove('hintp')}
    else toast('حاول مرة أخرى 💪','info',1300);
   }
@@ -89,14 +89,14 @@ REN.shunt=function(rd,report){
  shell(ctx.pill,`<div class="hbar"><span class="tx">استمع ثم ابحث عن المقطع</span><button class="ab2 sp" id="hs">🔊</button><span class="hc" id="hc">0 / ${k}</span></div>
   <div class="hgrid">${cells.map((c,i)=>`<button class="hcell" data-i="${i}" style="--tb:#1c7ed624" ${QA&&c.ok?'data-ok="1"':''}>${sy(c.s,false)}</button>`).join('')}</div>`,'');
  $('.slide').classList.add('grp','sg','th-h'+(ctx.i%4));
- $('#hs').onclick=()=>speak(s.ph);later(()=>speak(s.ph),300);
+ $('#hs').onclick=()=>speak(s.ph);
  const bs=[...document.querySelectorAll('.hcell')];
  later(()=>{if(locked)return;const r=bs.find(b=>!b.classList.contains('found')&&cells[+b.dataset.i].ok);if(r)r.classList.remove('hintp')},14000);
  bs.forEach(b=>b.onclick=()=>{
   if(locked||b.classList.contains('found'))return;const c=cells[+b.dataset.i];
   if(c.ok){found++;b.classList.add('found');b.classList.remove('hintp');b.textContent='✓';sOk();$('#hc').textContent=found+' / '+k;
    if(found>=k){locked=true;markGood(s.t);toast(pick(PRAISE),'ok');later(()=>report(bad===0),1400)}}
-  else{bad++;sSoft();shake(b);markWeak(s.t);toast('هذا مقطع آخر، استمع وحاول مرة أخرى','info',1400);later(()=>speak(s.ph),900)}
+  else{bad++;sSoft();shake(b);markWeak(s.t);toast('هذا مقطع آخر، استمع وحاول مرة أخرى','info',1400)}
  });
 };
 
@@ -109,14 +109,14 @@ REN.strain=function(rd,report){
  $('.slide').classList.add('grp');
  const wg=[...document.querySelectorAll('.wg')];
  function play(){if(rd.word){speak(rd.word);wg.forEach(w=>w.classList.add('glow'));later(()=>wg.forEach(w=>w.classList.remove('glow')),900);return}seq.forEach((s,i)=>{later(()=>{speak(s.ph);wg.forEach(w=>w.classList.remove('glow'));wg[i].classList.add('glow')},i*1300)});later(()=>wg.forEach(w=>w.classList.remove('glow')),seq.length*1300)}
- $('#ps').onclick=play;later(play,300);
+ $('#ps').onclick=play;
  const bs=[...document.querySelectorAll('.op')];
  bs.forEach(b=>b.onclick=()=>{
   if(locked||b.disabled)return;const o=rd.opts[+b.dataset.k];
   if(o.t===seq[pos].t){
    wg[pos].innerHTML=sy(o,false);wg[pos].classList.add('filled');b.disabled=true;b.classList.add('good');sPop();markGood(o.t);pos++;
    if(pos>=seq.length){locked=true;toast(pick(PRAISE),'ok');later(()=>report(bad===0),1400)}
-  }else{bad++;sSoft();shake(b);markWeak(seq[pos].t);if(ctx.mode==='exam')ctx.wrongL.push(seq[pos].t);toast('استمع إلى القطار مرة أخرى 👂','info',1300);later(play,1000)}
+  }else{bad++;sSoft();shake(b);markWeak(seq[pos].t);if(ctx.mode==='exam')ctx.wrongL.push(seq[pos].t);toast('استمع إلى القطار مرة أخرى 👂','info',1300)}
  });
 };
 

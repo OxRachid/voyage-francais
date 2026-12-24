@@ -15,7 +15,6 @@ REN.learn=function(rd,report){
   <div class="nav">${(rd.idx>0&&ctx.mode==='act')?'<button class="btn sec" id="pv">→ السابق</button>':''}<button class="btn pri" id="nx">${(ctx.mode==='act'&&rd.idx===rd.n-1)||ctx.mode==='practice'?'أنهيت ✓':'التالي ←'}</button></div>`,it.ar);
  $('.slide').classList.add('grp','lrn');
  $('#a1').onclick=()=>speak(it.sp);$('#a2').onclick=()=>speak(it.w);
- later(()=>speak(it.sp),300);
  $('#nx').onclick=()=>{sTap();report(true)};
  const pv=$('#pv');if(pv)pv.onclick=()=>{sTap();ctx.i--;nextRound()};
 };
@@ -25,7 +24,7 @@ REN.choice=function(rd,report){
  shell(pillOf(),`<div class="card fill">${rd.card}</div><div class="opts c${rd.cols}" style="--oh:${rd.oh||22}">${opts.map((o,k)=>`<button class="op" data-k="${k}" ${QA&&o.ok?'data-ok="1"':''}>${o.h}</button>`).join('')}</div>`,(!exam&&rd.kind==='cloze')?rd.arTr:'');
  $('.slide').classList.add('grp');
  {let th=['tile','pill','tint','cut','ring','bubble','tint','train'][ctx.i%8];if(rd.cols===1&&(th==='train'||th==='bubble'))th='ring';if(rd.kind==='whear'||rd.kind==='cpic')th='wsq';$('.slide').classList.add('th-'+th);const tn={wsq:'#f3f0ff',tint:'#ffffff',tile:'#eef5ff',pill:'#eefaf1',sticker:'#fff7e6',cut:'#f5efff',ring:'#fff0ea'}[th];if(tn)document.body.style.setProperty('--pg',tn)}
- if(rd.say){wireAudio(rd.say);later(()=>speak(rd.say),300)}
+ if(rd.say){wireAudio(rd.say)}
  const bs=[...document.querySelectorAll('.op')];let tries=0,locked=false;
  bs.forEach(b=>b.onclick=()=>{
   if(locked||b.disabled)return;
@@ -39,7 +38,6 @@ REN.choice=function(rd,report){
    later(()=>report(tries===0),exam?900:1500);
   }else{
    tries++;b.classList.add('bad');b.disabled=true;sSoft();shake(b);markWeak(rd.L);if(exam&&tries===1)ctx.wrongL.push(rd.L);
-   if(rd.say&&rd.kind!=='cloze'&&!exam)later(()=>speak(rd.say),1300);
    if(tries>=2){bs.forEach((x,k)=>{if(opts[k].ok)x.classList.remove('hintp')});0}
    else toast('حاول مرة أخرى 💪','info',1400);
   }
@@ -70,7 +68,6 @@ REN.hunt=function(rd,report){
   <div class="hgrid">${cells.map((c,i)=>`<button class="hcell" data-i="${i}" style="${cst()}" ${QA&&c.ok?'data-ok="1"':''}>${c.t}</button>`).join('')}</div>`,'');
  $('.slide').classList.add('grp','th-h'+(ctx.i%4));
  $('#hs').onclick=()=>speak(it.sp);
- later(()=>speak(it.sp),300);
  const bs=[...document.querySelectorAll('.hcell')];
  const hintTimer=()=>later(()=>{if(locked)return;const r=bs.find(b=>!b.classList.contains('found')&&cells[+b.dataset.i].ok);if(r)r.classList.remove('hintp');},14000);
  hintTimer();
@@ -81,7 +78,7 @@ REN.hunt=function(rd,report){
    found++;b.classList.add('found');b.classList.remove('hintp');b.textContent='✓';sOk();
    $('#hc').textContent=found+' / '+k;
    if(found>=k){locked=true;markGood(rd.L);toast(pick(PRAISE),'ok');later(()=>report(bad===0),1400)}
-  }else{bad++;sSoft();shake(b);markWeak(rd.L);toast('هذا حرف آخر، استمع وحاول مرة أخرى','info',1400);later(()=>speak(it.sp),900)}
+  }else{bad++;sSoft();shake(b);markWeak(rd.L);toast('هذا حرف آخر، استمع وحاول مرة أخرى','info',1400)}
  });
 };
 

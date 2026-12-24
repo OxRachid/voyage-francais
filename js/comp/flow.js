@@ -1,28 +1,42 @@
 'use strict';
 /* ---- خريطة الرحلة 3 وصفحات الأقسام ---- */
-function hdC(){$('#hd').innerHTML=`<button class="x" id="hw" aria-label="الخريطة الكبرى">🏝️</button><div class="stats"><span>⭐ ${cStars3()}</span><span>🏆 ${cTroph3()}/${SEC3.length}</span></div>`;$('#hw').onclick=()=>{sTap();world()}}
+function hdC(st){const tr=st?`${cTroph3()}/${SEC3.length}`:`${cSt1()?1:0}/2`;$('#hd').innerHTML=`<button class="x" id="hw" aria-label="${st?'الرحلة':'الخريطة الكبرى'}">${st?'🏜️':'🏝️'}</button><div class="stats"><span>⭐ ${cStars3()}</span><span>🏆 ${tr}</span></div>`;$('#hw').onclick=()=>{sTap();st?cmap():world()}}
 function cFooter(items,reset){
  const a=items.filter(x=>x.show),has=reset&&Object.keys(J3().secs).length>0;
  $('#main').insertAdjacentHTML('beforeend',`${a.length?`<div class="tbw">${a.map((x,i)=>`<button class="tb" data-ti="${i}">🔒 ${x.label}</button>`).join('')}</div>`:''}${has?`<div class="rsw"><button class="rs" id="rsj">↺ ابدأ هذه الرحلة من جديد</button></div>`:''}`);
  document.querySelectorAll('.tb').forEach(b=>b.onclick=()=>{const x=a[+b.dataset.ti];sTap();if(S.tu)delete S.tu[x.k];save();sSoft();x.then()});
  const r=$('#rsj');if(r)r.onclick=()=>{sTap();askReset(2)};
 }
+/* خريطة الرحلة: محطتان */
 function cmap(){
- ctx=null;hdC();const nextI=SEC3.findIndex((s,i)=>cUnl3(i)&&!cDone3(i));
- view('scroll',`${banner('desert','Les Sons Composés','المحطة 1 · Mon école')}
- <div class="unit">${SEC3.map((s,i)=>{
-  const lock=!cUnl3(i),done=cDone3(i),d=cActs3(i);
-  const sub=lock?'مقفل':done?`مكتمل · ${'⭐'.repeat(Math.max(1,cSecStars3(i)))}`:(d?`${d} من ${s.acts.length} أنشطة`:'جاهز للبدء');
-  return `<button class="ls ${lock?'lock':''} ${done?'done':''} ${i===nextI?'next':''}" data-i="${i}"><span class="n">${i+1}</span><span class="t"><b class="fr big2 c3t">${s.fr}</b><small>${s.ar} · ${sub}</small></span><span class="st">${lock?'🔒':done?'✅':'◀'}</span></button>`}).join('')}</div>`);
+ ctx=null;hdC(0);const d1=cDone3(5),n1=[0,1,2,3,4].filter(cDone3).length+(d1?1:0);
+ view('scroll',`${banner('desert','Les Sons Composés','رحلة الأصوات المركبة')}
+ <div class="unit">
+  <button class="ls ${d1?'done':'next'}" id="st1"><span class="n">1</span><span class="t"><b class="fr c3t">Mon école</b><small>المحطة 1 · ${d1?'مكتملة':n1?`${n1} من 6 مكتملة`:'جاهزة للبدء'}</small></span><span class="st">${d1?'✅':'◀'}</span></button>
+  <button class="ls lock" id="st2"><span class="n">2</span><span class="t"><b class="fr c3t">Ma maison, ma famille</b><small>المحطة 2 · قريبًا</small></span><span class="st">🔒</span></button>
+ </div>`);
  curEnv='desert';envPg();
- document.querySelectorAll('.ls[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(!cUnl3(i)){sSoft();teacherGate('C'+i,cmap,'🔒 أكمل القسم السابق واجتز اختباره أولًا');return}sTap();csec(i)});
- cFooter([{k:'C1',show:tOpen('C1')&&!cDone3(0),label:'أعد قفل محطة المراجعة',then:cmap}],true);
+ $('#st1').onclick=()=>{sTap();cst()};
+ $('#st2').onclick=()=>{sSoft();toast('هذه المحطة قادمة قريبًا 🌟','info',1600)};
+ cFooter([],true);
+}
+/* صفحة المحطة 1: خمسة أقسام + المراجعة الشاملة */
+function cst(){
+ ctx=null;hdC(1);const nextI=SEC3.findIndex((s,i)=>!s.soon&&cUnl3(i)&&!cDone3(i));
+ $('#hd').insertAdjacentHTML('beforeend','');
+ view('scroll',`<div class="stt"><b class="fr">Mon école</b><small>المحطة 1 · الفترة 1</small></div><div class="unit">${SEC3.map((s,i)=>{
+  const lock=s.soon||!cUnl3(i),done=cDone3(i),d=cActs3(i);
+  const sub=s.soon?'قريبًا':lock?(i===5?'تُفتح بعد الأقسام الخمسة':'مقفل'):done?`مكتمل · ${'⭐'.repeat(Math.max(1,cSecStars3(i)))}`:(d?`${d} من ${s.acts.length} أنشطة`:'جاهز للبدء');
+  return `<button class="ls ${lock?'lock':''} ${done?'done':''} ${i===nextI?'next':''}" data-i="${i}"><span class="n">${i===5?'🏁':i+1}</span><span class="t"><b class="fr c3t ${i===5?'':'cl'}">${s.fr}</b><small>${s.ar} · ${sub}</small></span><span class="st">${s.soon?'🔒':lock?'🔒':done?'✅':'◀'}</span></button>`}).join('')}</div>`);
+ curEnv='desert';envPg();
+ document.querySelectorAll('.ls[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,s=SEC3[i];if(s.soon){sSoft();toast('هذا القسم قادم قريبًا 🌟','info',1600);return}if(!cUnl3(i)){sSoft();teacherGate('C'+i,cst,i===5?'🔒 أكمل الأقسام الخمسة واجتز اختباراتها أولًا':'🔒 أكمل القسم السابق واجتز اختباره أولًا');return}sTap();csec(i)});
+ cFooter([{k:'C5',show:tOpen('C5')&&![0,1,2,3,4].every(cDone3),label:'أعد قفل المراجعة الشاملة',then:cst}],false);
 }
 function csec(i){
  ctx=null;const s=SEC3[i],id=s.id,N=s.acts.length;
  const d=cActs3(i),pct=Math.round(d/N*100),nextK=s.acts.find(a=>!CA3(id,a.k).done);
  const ex=CS3(id).exam,allDone=d===N||tOpen('CX'+id),pass=!!(ex&&ex.pass),gOpen=pass||tOpen('CG'+id);
- $('#hd').innerHTML=`<button class="x" id="hb" aria-label="الخريطة">🗺️</button><div class="stitle fr">${s.h}</div><div class="stats mini"><span>⭐ ${s.acts.reduce((a,k)=>a+CA3(id,k.k).stars,0)}</span></div>`;
+ $('#hd').innerHTML=`<button class="x" id="hb" aria-label="الخريطة">🗺️</button><div class="stitle fr c3h">${s.h}</div><div class="stats mini"><span>⭐ ${s.acts.reduce((a,k)=>a+CA3(id,k.k).stars,0)}</span></div>`;
  view('scroll',`<div class="unit">
   <div class="prog"><div class="pb"><i style="width:${pct}%"></i></div><div class="pt">${d} من ${N} مكتملة · المتبقي ${N-d} · ${pct}٪</div></div>
   ${s.acts.map((a,k)=>{const A=CA3(id,a.k);return `<button class="ls ${A.done?'done':''} ${(!A.done&&nextK&&nextK.k===a.k)?'next':''}" data-k="${a.k}"><span class="n">${IC3[id][k]}</span><span class="t">${a.n}<small class="fr" style="text-align:right">${a.fr}</small></span><span class="st">${A.done?'⭐'.repeat(A.stars):(A.step>0?'…':'○')}</span></button>`}).join('')}
@@ -31,7 +45,7 @@ function csec(i){
  </div>`);
  curEnv='desert';envPg();
  $('#gx').onclick=()=>{if(!gOpen){sSoft();teacherGate('CG'+id,()=>csec(i),'🔒 اجتز اختبار هذا القسم لتفتح اللعبة');return}sTap();cgames(i)};
- $('#hb').onclick=()=>{sTap();cmap()};
+ $('#hb').onclick=()=>{sTap();cst()};
  document.querySelectorAll('.ls[data-k]').forEach(b=>b.onclick=()=>{sTap();cstartAct(i,b.dataset.k)});
  $('#ex').onclick=()=>{if(!allDone){sSoft();teacherGate('CX'+id,()=>csec(i),'🔒 أكمل كل الأنشطة أولًا لفتح الاختبار');return}sTap();cstartExam(i)};
  cFooter([{k:'CX'+id,show:tOpen('CX'+id)&&d!==N,label:'أعد قفل الاختبار',then:()=>csec(i)},{k:'CG'+id,show:tOpen('CG'+id)&&!pass,label:'أعد قفل اللعبة',then:()=>csec(i)}],false);
@@ -50,12 +64,12 @@ function cnext(){
  clearT();setPb();
  if(ctx.i>=ctx.rounds.length)return ctx.mode==='exam'?cfinishExam():cfinishAct();
  const rd=ctx.rounds[ctx.i];
- const rep=ok=>{if(rd.t!=='clearn'){ctx.cnt++;if(ok)ctx.ok++}ctx.i++;if(ctx.mode==='act'){const A=CA3(SEC3[ctx.si].id,ctx.key);A.step=ctx.i;save()}cnext()};
+ const rep=ok=>{if(rd.t!=='clearn'&&rd.t!=='cmeet'){ctx.cnt++;if(ok)ctx.ok++}ctx.i++;if(ctx.mode==='act'){const A=CA3(SEC3[ctx.si].id,ctx.key);A.step=ctx.i;save()}cnext()};
  REN[rd.t](rd,rep);
 }
 function cfinishAct(){
  clearT();const si=ctx.si,s=SEC3[si],id=s.id,a=s.acts.find(x=>x.k===ctx.key),A=CA3(id,ctx.key),N=s.acts.length;
- const acc=ctx.cnt?ctx.ok/ctx.cnt:1,stars=ctx.key==='learn'?3:(acc>=.85?3:acc>=.6?2:1);
+ const acc=ctx.cnt?ctx.ok/ctx.cnt:1,stars=(ctx.key==='learn'||ctx.key==='meet')?3:(acc>=.85?3:acc>=.6?2:1);
  A.done=true;A.step=0;A.stars=Math.max(A.stars,stars);save();sWin();confetti(30);
  const d=cActs3(si),nk=s.acts.find(x=>!CA3(id,x.k).done),key=ctx.key;
  $('#hd').innerHTML='';
@@ -69,10 +83,10 @@ function cfinishExam(){
  clearT();const si=ctx.si,s=SEC3[si],ss=CS3(s.id),pass=ctx.ok*100>=85*ctx.cnt,pct=Math.round(ctx.ok/ctx.cnt*100);
  const old=ss.exam||{best:0,pass:false,tries:0};ss.exam={best:Math.max(old.best||0,pct),pass:old.pass||pass,tries:(old.tries||0)+1};save();$('#hd').innerHTML='';
  if(pass){
-  sWin();confetti(70);const last=si===SEC3.length-1;
-  view('center',`<div class="res"><div class="big">🏆</div><h2>${last?'مبروك! أنهيت المحطة الأولى Mon école':'مبروك! نجحت في القسم الأول'}</h2><p>النتيجة: ${ctx.ok} من ${ctx.cnt} (${pct}٪)</p>${last?'<p>محطات جديدة قادمة قريبًا 🌟</p>':'<p>🔓 فُتحت محطة المراجعة</p>'}
-   <div class="row"><button class="btn go" id="r1">${last?'إلى خريطة الرحلات ←':'محطة المراجعة ←'}</button><button class="btn" id="r2">${last?'العودة إلى المحطة':'الخريطة'}</button></div></div>`);
-  $('#r1').onclick=()=>{sTap();last?world():csec(si+1)};$('#r2').onclick=()=>{sTap();cmap()};
+  sWin();confetti(70);const last=si===5,ord=['الأول','الثاني','الثالث','الرابع','الخامس'][si];
+  view('center',`<div class="res"><div class="big">🏆</div><h2>${last?'مبروك! أنهيت المحطة 1 Mon école':`مبروك! نجحت في القسم ${ord}`}</h2><p>النتيجة: ${ctx.ok} من ${ctx.cnt} (${pct}٪)</p>${last?'<p>المحطة 2 قادمة قريبًا 🌟</p>':'<p>أحسنت! تابع بقية أقسام المحطة</p>'}
+   <div class="row"><button class="btn go" id="r1">${last?'إلى خريطة الرحلات ←':'العودة إلى المحطة ←'}</button>${last?'<button class="btn" id="r2">العودة إلى المحطة</button>':''}</div></div>`);
+  $('#r1').onclick=()=>{sTap();last?world():cst()};const r2=$('#r2');if(r2)r2.onclick=()=>{sTap();cst()};
  }else{
   sSoft();view('center',`<div class="res"><div class="big">💪</div><h2>قريب جدًا! لنحاول مرة أخرى</h2><p>النتيجة: ${ctx.ok} من ${ctx.cnt} (${pct}٪) — المطلوب 85٪</p><p>راجع الأنشطة ثم أعد الاختبار بأسئلة جديدة</p>
    <div class="row"><button class="btn go" id="r1">أعد الاختبار 🏆</button><button class="btn" id="r3">العودة إلى القسم</button></div></div>`);
@@ -81,7 +95,7 @@ function cfinishExam(){
 }
 /* ---- الألعاب ---- */
 function cgames(si){
- ctx=null;hdC();const s=SEC3[si],k='cgame'+si;
+ ctx=null;hdC(1);const s=SEC3[si],k='cgame'+si;
  view('center',`<div class="res"><div class="big">🎮</div><h2>ركن الألعاب</h2><p>${s.ar}</p><div class="row">
   <button class="btn go gcard" id="g1"><span class="gi">${PARROT}</span><span class="gt2"><b>${si===0?'صائد الكلمات':'صائد الصور'}</b><small class="fr">${si===0?'Les mots qui tombent':'Les images qui tombent'}</small></span><span>${'⭐'.repeat(gStars(k))||'◀'}</span></button>
   <button class="btn" id="gb">العودة إلى القسم</button></div></div>`);

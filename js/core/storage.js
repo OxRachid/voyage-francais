@@ -28,7 +28,7 @@ const ISL={open:{sand:'#ffe8a3',grass:'#69db7c',hill:'#40c057',trunk:'#8d5524',l
 const JOURNEYS=[
  {id:'alpha',fr:'Alphabet Français',ar:'رحلة الحروف',built:true,total:()=>SECS.length+1,done:()=>SECS.filter((s,i)=>secDone(i)).length+(finDone()?1:0)},
  {id:'sons',fr:'Les Sons',ar:'رحلة الأصوات',built:true,total:()=>VOW.length+1,done:()=>VOW.filter((x,i)=>jsecDone(i)).length+(jfinDone()?1:0),sub:'a · o · i · u · e · é'},
- {id:'comp',fr:'Les Sons Composés',ar:'رحلة الأصوات المركبة',built:true,total:()=>SEC3.length,done:()=>SEC3.filter((s,i)=>cDone3(i)).length,sub:'gr · tr · pr · br · cr · dr · fr'},
+ {id:'comp',fr:'Les Sons Composés',ar:'رحلة الأصوات المركبة',built:true,total:()=>2,done:()=>cSt1()?1:0,sub:'Mon école · Ma maison, ma famille'},
  {id:'mots',fr:'Les Mots',ar:'رحلة الكلمات',built:false,total:()=>1,done:()=>0},
  {id:'phr',fr:'Les Phrases',ar:'رحلة الجمل',built:false,total:()=>1,done:()=>0}
 ];
