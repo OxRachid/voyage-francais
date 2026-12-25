@@ -120,7 +120,7 @@ function gameCatch3(si){
   const lane=pick(free),nt=items.filter(i=>isOk(i.w)).length;
   let w;if(nt===0||(nt<2&&Math.random()<.3))w=pick(pool.filter(isOk));else w=pick(pool.filter(x=>!isOk(x)));
   const el=document.createElement('div'),bal=Math.random()<.45;el.className='fl fr '+(bal?'bal':'bub')+(cc?' cgw':' cgp');
-  el.innerHTML=cc?`<span class="fr cgt">${w}</span>`:stk(w);
+  el.innerHTML=cc?`<span class="fr cgt"><i class="art fr gart">${dart3(w)}</i>${w}</span>`:stk(w);
   el.style.cssText+=`--c:${bal?'#fff3bf':'#e7f5ff'};width:${d}px;height:${d}px;font-size:${d*.21}px`;
   const it={el,w,lane,x:lane*lw+(lw-d)/2,y:-d};el.onpointerdown=e=>{e.preventDefault();tap(it)};gf.appendChild(el);items.push(it);
  }

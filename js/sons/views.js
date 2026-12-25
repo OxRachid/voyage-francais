@@ -59,7 +59,7 @@ REN.sbuild=function(rd,report){
    <div class="brow"><div class="slot" id="slot">؟</div><span class="plus">+</span><div class="vtile fr">${s.v}</div><button class="ab2 sp" id="bs">🔊</button></div></div>
   <div class="tiles" id="tiles">${rd.opts.map((c,k)=>`<button class="ct fr" data-c="${c}" ${QA&&c===s.cs?'data-ok="1"':''}>${c}</button>`).join('')}</div>`,'');
  $('.slide').classList.add('grp');
- $('#bs').onclick=()=>speak(s.ph);
+ $('#bs').onclick=()=>speak(s.ph);later(()=>speak(s.ph),450);
  const slot=$('#slot');
  function attempt(el){
   if(locked)return;
@@ -89,7 +89,7 @@ REN.shunt=function(rd,report){
  shell(ctx.pill,`<div class="hbar"><span class="tx">استمع ثم ابحث عن المقطع</span><button class="ab2 sp" id="hs">🔊</button><span class="hc" id="hc">0 / ${k}</span></div>
   <div class="hgrid">${cells.map((c,i)=>`<button class="hcell" data-i="${i}" style="--tb:#1c7ed624" ${QA&&c.ok?'data-ok="1"':''}>${sy(c.s,false)}</button>`).join('')}</div>`,'');
  $('.slide').classList.add('grp','sg','th-h'+(ctx.i%4));
- $('#hs').onclick=()=>speak(s.ph);
+ $('#hs').onclick=()=>speak(s.ph);later(()=>speak(s.ph),450);
  const bs=[...document.querySelectorAll('.hcell')];
  later(()=>{if(locked)return;const r=bs.find(b=>!b.classList.contains('found')&&cells[+b.dataset.i].ok);if(r)r.classList.remove('hintp')},14000);
  bs.forEach(b=>b.onclick=()=>{
@@ -109,7 +109,7 @@ REN.strain=function(rd,report){
  $('.slide').classList.add('grp');
  const wg=[...document.querySelectorAll('.wg')];
  function play(){if(rd.word){speak(rd.word);wg.forEach(w=>w.classList.add('glow'));later(()=>wg.forEach(w=>w.classList.remove('glow')),900);return}seq.forEach((s,i)=>{later(()=>{speak(s.ph);wg.forEach(w=>w.classList.remove('glow'));wg[i].classList.add('glow')},i*1300)});later(()=>wg.forEach(w=>w.classList.remove('glow')),seq.length*1300)}
- $('#ps').onclick=play;
+ $('#ps').onclick=play;later(play,450);
  const bs=[...document.querySelectorAll('.op')];
  bs.forEach(b=>b.onclick=()=>{
   if(locked||b.disabled)return;const o=rd.opts[+b.dataset.k];

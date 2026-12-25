@@ -19,12 +19,14 @@ function lv(){try{const vs=speechSynthesis.getVoices();if(!vs.length)return;vRea
  FRV=vs.find(v=>/^fr[-_]fr/i.test(v.lang))||vs.find(v=>/^fr/i.test(v.lang))||null;noFr=!FRV;const n=$('#vn');if(n)n.hidden=!noFr}catch(e){}}
 if('speechSynthesis' in window){lv();speechSynthesis.onvoiceschanged=lv}
 /* ===== أصوات حقيقية مسجّلة (assets/audio) — وإن لم يوجد الملف نرجع لصوت الجهاز ===== */
-const REC=new Set('a alibi ami avion ba baba ballon be bebe beu bi bo bu cafe ce cela ceu chat ci cinema co coco cola cu da dada dauphin de demi deu devenu di do dodo domino double_ve du e eau effe elephant elle emme enne epi erre esse et eu fa fe feu fi fo fromage fu ga gateau ge geu gi go gu hache he hibou ho hu i i_grec ici ile ixe ja jambe je jeu ji jo ju judo ka karate ke keu ki kiwi ko ku la lama lavabo le leu li lo loto lu lune ma maison majuscule mama me menu meu mi midi mini minuscule mo moto mu na nana ne neu nez ni no nu o oie opera orange pa papa pe pedalo peu pi po pomme pu puma quatre ra re reu ri ro robot ru sa salami se seu si so sofa soleil su sumo ta tata taxi te tele tenu teu the ti tipi to tortue tu tuba tutu u usine va ve velo venu veu vi vo vu wagon we wi wo xi xylophone ya ye yo yoyo za ze zebre zebu zede zeu zi zo zu'.split(' '));
+const REC=new Set('a alibi ami avion ba baba ballon be bebe beu bi bo bra bras bre bri bro brosse bru bu cafe ce cela ceu chat ci cinema classe co coco cola couloir cour cra crabe crayon cre cri cro cru cu da dada dans dauphin de demi derriere deu devant devenu di directeur do dodo domino double_ve dra dragon drapeau dre dri dro dru du e eau effe elephant elle emme enf_l_eleve_est_devant_la_porte enf_la_maitresse_est_dans_la_classe enf_le_directeur_est_dans_la_classe enf_le_directeur_est_dans_le_couloir enf_les_eleves_sont_dans_la_classe enf_les_eleves_sont_dans_la_cour enne epi erre escaliers esse est et eu fa fe feu fi fo fra fraise fre fri fro fromage fru fu ga gateau ge geu gi go gra gre grenade gri gro gru grue gu hache he hibou ho hu i i_grec ici ile ixe ja jambe je je_vois_un_crayon je_vois_un_directeur je_vois_un_dragon je_vois_un_prince je_vois_un_train je_vois_une_brosse je_vois_une_fraise je_vois_une_grue je_vois_une_porte jeu ji jo ju judo ka karate ke keu ki kiwi ko ku l_eleve_est_devant_la_porte la la_bas la_classe_est_ici la_cour_est_ici la_grenade_est_ici la_porte_est_dans_le_couloir la_prune_est_ici la_trousse_est_dans_la_classe la_trousse_est_ici lama lavabo le le_bras_est_ici le_couloir_est_ici le_crabe_est_ici le_directeur_est_dans_la_classe le_directeur_est_dans_le_couloir le_drapeau_est_ici le_fromage_est_ici le_maitre_est_dans_la_classe les_eleves_sont_dans_la_cour les_escaliers_sont_ici leu li lo loto lu lune ma maison majuscule mama me menu meu mi midi mini minuscule mo moto mu na nana ne neu nez ni no nu o oie opera orange ou ou_est_l_eleve ou_est_la_maitresse ou_est_le_directeur ou_sont_les_eleves pa papa pe pedalo peu pi po pomme porte pra pre pri prince pro pru prune pu puma quatre ra re reu ri ro robot ru sa salami se seu si so sofa soleil sont su sumo ta tata taxi te tele tenu teu the ti tipi to tortue tra train tre tri tro trousse tru tu tuba tutu u usine va ve velo venu veu vi vo vu wagon we wi wo xi xylophone ya ye yo yoyo za ze zebre zebu zede zeu zi zo zu'.split(' '));
 /* نصوص تُكتب بإملاء خاص لتنطقها محركات الجهاز، وملفها المسجّل باسم المقطع الأصلي */
 const AUA={koh:'co',kau:'ko',lot:'lo',faux:'fo',zue:'zu',oui:'wi',ksi:'xi'};
 function recSlug(t){return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')}
 /* النص ← قائمة ملفات (مقطع واحد أو عدة مقاطع مفصولة بـ |). إن نقص ملف واحد نرجع للنطق الآلي للكلمة كلها */
-function recParts(t){const ks=[];for(const p of String(t).split('|')){let k=recSlug(p);k=AUA[k]||k;if(!REC.has(k))return null;ks.push(k)}return ks.length?ks:null}
+/* '@kid:نص' = تسجيل بصوت طفل (ملف يبدأ بـ enf_)، وإن غاب يُنطق النص بصوت الجهاز */
+const KID='@kid:',noKid=x=>String(x).replace(KID,'');
+function recParts(t){const ks=[];for(const p of String(t).split('|')){let k=p.startsWith(KID)?'enf_'+recSlug(noKid(p)):recSlug(p);k=AUA[k]||k;if(!REC.has(k))return null;ks.push(k)}return ks.length?ks:null}
 /* ===== سجلّ تشخيص صغير + إعادة تهيئة ذاتية للصوت ===== */
 const ALOG=[];let failN=0,lastRst=0;
 function alog(m){try{ALOG.push(new Date().toTimeString().slice(0,8)+' '+m);if(ALOG.length>40)ALOG.shift()}catch(e){}}
@@ -89,8 +91,8 @@ function speak(t,slow){
 function ttsSpeak(t,slow,tok){
  const nat=window.AndroidTTS;
  if(!nat&&(!('speechSynthesis' in window)||(vReady&&noFr)))return;
- if(nat){try{String(t).split('|').forEach((x,i)=>nat.speak(x,slow?.5:.85,i===0))}catch(e){}return}
- const go=()=>{if(tok!==spTok)return;try{speechSynthesis.resume();String(t).split('|').forEach(x=>{const u=new SpeechSynthesisUtterance(x);u.lang='fr-FR';if(FRV)u.voice=FRV;u.rate=slow?.5:.85;curU=u;speechSynthesis.speak(u)})}catch(e){}};
+ if(nat){try{String(t).split('|').forEach((x,i)=>nat.speak(noKid(x),slow?.5:.85,i===0))}catch(e){}return}
+ const go=()=>{if(tok!==spTok)return;try{speechSynthesis.resume();String(t).split('|').forEach(x=>{const u=new SpeechSynthesisUtterance(noKid(x));u.lang='fr-FR';if(FRV)u.voice=FRV;u.rate=slow?.5:.85;curU=u;speechSynthesis.speak(u)})}catch(e){}};
  try{if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,220)}else setTimeout(go,80)}catch(e){}
 }
 let gameStop=null;

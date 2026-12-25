@@ -19,12 +19,14 @@ REN.learn=function(rd,report){
  const pv=$('#pv');if(pv)pv.onclick=()=>{sTap();ctx.i--;nextRound()};
 };
 
+/* التمارين التي ينطق فيها المطلوب تلقائياً عند ظهور السؤال (البقية بالضغط فقط) */
+const AUTO_SAY=new Set(['hear','case','pic','cloze','shear','csyl','cpic']);
 REN.choice=function(rd,report){
  const exam=ctx.mode==='exam',opts=rd.opts;
  shell(pillOf(),`<div class="card fill">${rd.card}</div><div class="opts c${rd.cols}" style="--oh:${rd.oh||22}">${opts.map((o,k)=>`<button class="op" data-k="${k}" ${QA&&o.ok?'data-ok="1"':''}>${o.h}</button>`).join('')}</div>`,(!exam&&rd.kind==='cloze')?rd.arTr:'');
  $('.slide').classList.add('grp');
  {let th=['tile','pill','tint','cut','ring','bubble','tint','train'][ctx.i%8];if(rd.cols===1&&(th==='train'||th==='bubble'))th='ring';if(rd.kind==='whear'||rd.kind==='cpic')th='wsq';$('.slide').classList.add('th-'+th);const tn={wsq:'#f3f0ff',tint:'#ffffff',tile:'#eef5ff',pill:'#eefaf1',sticker:'#fff7e6',cut:'#f5efff',ring:'#fff0ea'}[th];if(tn)document.body.style.setProperty('--pg',tn)}
- if(rd.say){wireAudio(rd.say)}
+ if(rd.say){wireAudio(rd.say);if(AUTO_SAY.has(rd.kind))later(()=>speak(rd.say),450)}
  const bs=[...document.querySelectorAll('.op')];let tries=0,locked=false;
  bs.forEach(b=>b.onclick=()=>{
   if(locked||b.disabled)return;
@@ -69,7 +71,7 @@ REN.hunt=function(rd,report){
  shell(ACTS[1].pill,`<div class="hbar"><span class="tx">استمع ثم ابحث عن الحرف</span><button class="ab2 sp" id="hs">🔊</button><span class="hc" id="hc">0 / ${k}</span></div>
   <div class="hgrid">${cells.map((c,i)=>`<button class="hcell" data-i="${i}" style="${cst()}" ${QA&&c.ok?'data-ok="1"':''}>${c.t}</button>`).join('')}</div>`,'');
  $('.slide').classList.add('grp','th-h'+(ctx.i%4));
- $('#hs').onclick=()=>speak(it.sp);
+ $('#hs').onclick=()=>speak(it.sp);later(()=>speak(it.sp),450);
  const bs=[...document.querySelectorAll('.hcell')];
  const hintTimer=()=>later(()=>{if(locked)return;const r=bs.find(b=>!b.classList.contains('found')&&cells[+b.dataset.i].ok);if(r)r.classList.remove('hintp');},14000);
  hintTimer();

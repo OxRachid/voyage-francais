@@ -37,14 +37,16 @@ const RVS3=[{w:'classe',s:'Le maître est dans la {}.'},{w:'porte',s:"L'élève 
 /* الحوار الشفوي (الكتاب ص6): من يسأل؟ أين هو؟ — الصورة تحدّد المكان */
 const PLC3={classe:'dans la classe',cour:'dans la cour',couloir:'dans le couloir',porte:'devant la porte'};
 const DLG3=[
- {q:'Où est la maîtresse ?',a:'La maîtresse est',e:'👩‍🏫',p:'classe'},
- {q:'Où est le directeur ?',a:'Le directeur est',e:'👨‍💼',p:'couloir'},
- {q:'Où sont les élèves ?',a:'Les élèves sont',e:'🧒🧒',p:'cour'},
- {q:'Où sont les élèves ?',a:'Les élèves sont',e:'🧒🧒',p:'classe'},
- {q:'Où est le directeur ?',a:'Le directeur est',e:'👨‍💼',p:'classe'},
- {q:"Où est l'élève ?",a:"L'élève est",e:'🧒',p:'porte'}];
+ {q:'Où est la maîtresse ?',a:'La maîtresse est',img:'maitresse_classe',p:'classe'},
+ {q:'Où est le directeur ?',a:'Le directeur est',img:'directeur_couloir',p:'couloir'},
+ {q:'Où sont les élèves ?',a:'Les élèves sont',img:'eleves_cour',p:'cour'},
+ {q:'Où sont les élèves ?',a:'Les élèves sont',img:'eleves_classe',p:'classe'},
+ {q:'Où est le directeur ?',a:'Le directeur est',img:'directeur_classe',p:'classe'},
+ {q:"Où est l'élève ?",a:"L'élève est",img:'eleve_porte',p:'porte'}];
+/* جواب الحوار الكامل (يُنطق بصوت طفل) */
+const dlgFull3=d=>`${d.a} ${PLC3[d.p]}.`;
 const GEN3=Object.fromEntries(Object.entries(ART3).map(([w,a])=>[w,a[0]==='les'?'p':a[0]==='la'?'f':'m']));
-const cph3=(c,v)=>c+(v==='e'?'eu':v);
+const cph3=(c,v)=>c+v;
 const stk=w=>`<img class="stk" alt="" src="assets/stickers/${w}.webp">`;
 /* كلمة بحروف محايدة، وتُلوَّن المجموعة المستهدفة وحدها (اختياري) */
 function kw(t,c,cf){
@@ -116,7 +118,7 @@ function mkCRead(w,pool,hl){
 function mkCFill(w){
  const c=SYN3(w),rest=w.slice(c.length),o=sh([c,...sh(CL3.filter(x=>x!==c)).slice(0,2)]);
  return {t:'choice',kind:'cfill',L:w,say:w,cols:3,oh:21,fill:`<b class="k">${c}</b>`,
-  card:`<div class="cfp">${stk(w)}<span class="cx fr" style="--cf:${rest.length+c.length<=5?13:10.5}"><b class="q" id="bl">؟</b><b>${rest}</b></span></div><div class="inl"><span class="em">🎧</span>${SPB}</div>`,
+  card:`<div class="cfp">${stk(w)}<span class="aw"><i class="art fr">${dart3(w)}</i><span class="cx fr" style="--cf:${rest.length+c.length<=5?13:10.5}"><b class="q" id="bl">؟</b><b>${rest}</b></span></span></div><div class="inl"><span class="em">🎧</span>${SPB}</div>`,
   opts:o.map(x=>({h:`<span class="cx fr" style="--cf:13"><b>${x}</b></span>`,ok:x===c}))};
 }
 function mkCSyl(c){
@@ -131,7 +133,7 @@ function mkCBuild(w){
 }
 function mkCCircle(w){return {t:'ccircle',w:CWM[w],L:w}}
 function mkCMem(ws,hl){
- const cards=ws.flatMap(w=>[{p:w,h:kw(w,hl?SYN3(w):'',7),say:w},{p:w,h:stk(w),say:w}]);
+ const cards=ws.flatMap(w=>[{p:w,h:aw(w,hl?SYN3(w):'',7),say:w},{p:w,h:stk(w),say:w}]);
  return {t:'smem',kind:'snd',wm:1,Ss:ws,cards,task:'اقلب بطاقتين: الكلمة وصورتها',L:ws[0]};
 }
 function mkCOut(w){
@@ -143,7 +145,8 @@ function mkCOut(w){
 function mkCSent(s){return {t:'csent',s,L:s.join(' ')}}
 function mkCMeet(ws,hl){return ws.map((w,i)=>({t:'cmeet',w,hl,i,n:ws.length,L:w}))}
 const SFW3=ALL3.filter(w=>GEN3[w]!=='p');
-function sfItem(w,pos){return {w,g:GEN3[w],s:pos==='m'?`${capf(art3(w,1))} {} est ici.`:`Je vois ${art3(w,0)} {}.`}}
+/* لكل كلمة جملة واحدة ثابتة (تطابق التسجيلات الصوتية): الفردية في الوسط، والزوجية في النهاية */
+function sfItem(w){const pos=SFW3.indexOf(w)%2?'e':'m';return {w,g:GEN3[w],s:pos==='m'?`${capf(art3(w,1))} {} est ici.`:`Je vois ${art3(w,0)} {}.`}}
 function mkCSFill(it,pool){
  const ds=sh(pool.filter(x=>x!==it.w&&GEN3[x]===it.g)).slice(0,2),o=sh([it.w,...ds]),[pre,post]=it.s.split('{}');
  const long=o.some(x=>x.length>7),ml=Math.max(...o.map(x=>x.length)),cf=long?7.2:ml>=7?6.4:ml>5?8:9.6;
@@ -167,7 +170,7 @@ const JB3={
   build:()=>pk3(ALW3.filter(x=>x.s).map(x=>x.w),8).map(mkCBuild),
   read:()=>pk3(ALL3,8).map(w=>mkCRead(w,ALL3,true)),
   fill:()=>pk3(CW3.map(x=>x.w),8).map(mkCFill),
-  sfill:()=>pk3(SFW3,8).map((w,i)=>mkCSFill(sfItem(w,i%2?'e':'m'),SFW3)),
+  sfill:()=>pk3(SFW3,8).map(w=>mkCSFill(sfItem(w),SFW3)),
   mem:()=>{const a=sh(ALL3);return [mkCMem(a.slice(0,3),true),mkCMem(a.slice(3,6),true)]}
  },
  rv:{
@@ -181,6 +184,6 @@ const JB3={
  }};
 function cBuildExam(i){
  if(i===0){const W=CW3.map(x=>x.w);
-  return sh([...pk3(CL3,3).map(mkCSyl),...pk3(ALL3,4).map(w=>mkCHear(w,ALL3)),...pk3(ALL3,4).map(w=>mkCRead(w,ALL3,true)),...pk3(W,3).map(mkCFill),...pk3(SFW3,2).map((w,k)=>mkCSFill(sfItem(w,k?'e':'m'),SFW3)),...pk3(ALW3.filter(x=>x.s).map(x=>x.w),2).map(mkCBuild),...pk3(DLG3,2).map(mkCDlg)])}
+  return sh([...pk3(CL3,3).map(mkCSyl),...pk3(ALL3,4).map(w=>mkCHear(w,ALL3)),...pk3(ALL3,4).map(w=>mkCRead(w,ALL3,true)),...pk3(W,3).map(mkCFill),...pk3(SFW3,2).map(w=>mkCSFill(sfItem(w),SFW3)),...pk3(ALW3.filter(x=>x.s).map(x=>x.w),2).map(mkCBuild),...pk3(DLG3,2).map(mkCDlg)])}
  return sh([...pk3(ALL3,3).map(w=>mkCHear(w,ALL3)),...pk3(ALL3,3).map(w=>mkCRead(w,ALL3,false)),...pk3(OUT3,3).map(mkCOut),...pk3(DLG3,2).map(mkCDlg),...pk3(RVS3,2).map(x=>mkCSFill({w:x.w,g:GEN3[x.w],s:x.s},SFW3)),...pk3(SENT3,3).map(mkCSent)]);
 }
