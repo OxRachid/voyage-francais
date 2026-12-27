@@ -46,7 +46,7 @@ REN.csent=function(rd,report){
  const opts=sh(s.map((x,i)=>({x,i})));
  shell(ctx.pill,`<div class="hbar"><span class="tx">استمع ثم رتّب كلمات الجملة</span><button class="ab2 sp" id="ps">🔊</button></div>
   <div class="card fill ccard"><div class="sline fr" id="sl">${s.map(()=>`<span class="sw q">؟</span>`).join('')}</div></div>
-  <div class="swords fr">${opts.map(o=>`<button class="swb" data-i="${o.i}" ${QA&&o.i===0?'data-ok="1"':''}>${o.x}</button>`).join('')}</div>`,'');
+  <div class="swords fr">${opts.map(o=>`<button class="swb" data-i="${o.i}" ${QA&&o.i===0?'data-ok="1"':''}>${o.x}</button>`).join('')}</div>`,rd.ar||'');
  $('.slide').classList.add('grp');
  $('#ps').onclick=()=>speak(txt);
  const sl=[...document.querySelectorAll('.sw')];
@@ -72,19 +72,22 @@ REN.cmeet=function(rd,report){
 
 /* الحوار الشفوي (ص6 من الكتاب): الببغاء يسأل، والطفل يجيب باختيار المكان الصحيح */
 REN.cdlg=function(rd,report){
- const d=rd.d,full=dlgFull3(d);let bad=0,locked=false;
+ const d=rd.d,full=dlgFull3(d),manual=ctx.mode==='act';let bad=0,locked=false;
  shell(ctx.pill,`<div class="dlg">
    <div class="dsc"><img class="dimg" src="assets/stickers/${d.img}.webp" alt=""></div>
    <div class="dq"><span class="dpr">${PARROT}</span><div class="dbub fr"><span>${d.q}</span><button class="ab2 sp" id="dq" aria-label="sound">🔊</button></div></div>
-   <div class="da"><div class="dbub me fr">${d.a} <b class="q" id="bl">؟</b></div></div>
+   <div class="da"><div class="dbub me fr">${d.a} <b class="q" id="bl">؟</b><button class="ab2 sp" id="da" hidden aria-label="sound">🔊</button></div></div>
   </div>
-  <div class="opts c1 dopt" style="--oh:12">${rd.opts.map((o,k)=>`<button class="op" data-k="${k}" ${QA&&o.ok?'data-ok="1"':''}>${o.h}</button>`).join('')}</div>`,'');
+  <div class="opts c1 dopt" style="--oh:12">${rd.opts.map((o,k)=>`<button class="op" data-k="${k}" ${QA&&o.ok?'data-ok="1"':''}>${o.h}</button>`).join('')}</div>
+  ${manual?`<div class="nav">${ctx.i>=1?'<button class="btn sec" id="pv">→ السابق</button>':''}<button class="btn pri" id="nx" disabled>${ctx.i===ctx.rounds.length-1?'أنهيت ✓':'التالي ←'}</button></div>`:''}`,manual?d.ar:'');
  $('.slide').classList.add('grp');
  $('#dq').onclick=()=>speak(d.q);
+ if(manual){const pv=$('#pv');if(pv)pv.onclick=()=>{sTap();clearT();ctx.i-=1;cnext()};$('#nx').onclick=()=>{sTap();report(bad===0)}}
  document.querySelectorAll('.op').forEach(b=>b.onclick=()=>{
   if(locked||b.disabled)return;const o=rd.opts[+b.dataset.k];
   if(o.ok){locked=true;b.classList.add('good');sOk();const bl=$('#bl');if(bl){bl.textContent=PLC3[d.p];bl.classList.add('on')}
-   markGood(rd.L);toast(pick(PRAISE),'ok');later(()=>speak(KID+full),600);later(()=>report(bad===0),3000)}
+   markGood(rd.L);toast(pick(PRAISE),'ok');later(()=>speak(KID+full),600);
+   if(manual){const da=$('#da');da.hidden=false;da.onclick=()=>speak(KID+full);$('#nx').disabled=false}else later(()=>report(bad===0),3000)}
   else{bad++;b.classList.add('bad');b.disabled=true;sSoft();shake(b);markWeak(rd.L);if(ctx.mode==='exam'&&bad===1)ctx.wrongL.push(rd.L);toast('انظر إلى الصورة ثم حاول مرة أخرى 💪','info',1400)}
  });
 };

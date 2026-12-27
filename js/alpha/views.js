@@ -23,11 +23,13 @@ REN.learn=function(rd,report){
 const AUTO_SAY=new Set(['hear','case','pic','cloze','shear','csyl','cpic']);
 REN.choice=function(rd,report){
  const exam=ctx.mode==='exam',opts=rd.opts;
- shell(pillOf(),`<div class="card fill">${rd.card}</div><div class="opts c${rd.cols}" style="--oh:${rd.oh||22}">${opts.map((o,k)=>`<button class="op" data-k="${k}" ${QA&&o.ok?'data-ok="1"':''}>${o.h}</button>`).join('')}</div>`,(!exam&&rd.kind==='cloze')?rd.arTr:'');
+ shell(pillOf(),`<div class="card fill">${rd.card}</div><div class="opts c${rd.cols}" style="--oh:${rd.oh||22}">${opts.map((o,k)=>`<button class="op" data-k="${k}" ${QA&&o.ok?'data-ok="1"':''}>${o.h}</button>`).join('')}</div>${(!exam&&rd.nav)?`<div class="nav">${ctx.i>=1?'<button class="btn sec" id="pv">→ السابق</button>':''}<button class="btn pri" id="nx" disabled>${ctx.i===ctx.rounds.length-1?'أنهيت ✓':'التالي ←'}</button></div>`:''}`,(!exam&&(rd.kind==='cloze'||rd.kind==='csf'))?rd.arTr:'');
+ const manual=!exam&&rd.nav;   /* تنقّل يدوي: السابق / التالي بدل الانتقال التلقائي */
  $('.slide').classList.add('grp');
  {let th=['tile','pill','tint','cut','ring','bubble','tint','train'][ctx.i%8];if(rd.cols===1&&(th==='train'||th==='bubble'))th='ring';if(rd.kind==='whear'||rd.kind==='cpic')th='wsq';$('.slide').classList.add('th-'+th);const tn={wsq:'#f3f0ff',tint:'#ffffff',tile:'#eef5ff',pill:'#eefaf1',sticker:'#fff7e6',cut:'#f5efff',ring:'#fff0ea'}[th];if(tn)document.body.style.setProperty('--pg',tn)}
  if(rd.say){wireAudio(rd.say);if(AUTO_SAY.has(rd.kind))later(()=>speak(rd.say),450)}
  const bs=[...document.querySelectorAll('.op')];let tries=0,locked=false;
+ if(manual){const pv=$('#pv');if(pv)pv.onclick=()=>{sTap();clearT();ctx.i-=1;cnext()};$('#nx').onclick=()=>{sTap();report(tries===0)}}
  bs.forEach(b=>b.onclick=()=>{
   if(locked||b.disabled)return;
   const o=opts[+b.dataset.k];
@@ -39,7 +41,8 @@ REN.choice=function(rd,report){
    toast(pick(PRAISE),'ok');
    /* الجملة الكاملة تُنطق بعد لحظة قصيرة من الإجابة الصحيحة */
    if(rd.full)later(()=>speak(rd.full),600);
-   later(()=>report(tries===0),rd.full?3000:exam?900:1500);
+   if(manual){const fs=$('#fsp');if(fs){fs.hidden=false;fs.onclick=()=>speak(rd.full)}$('#nx').disabled=false}
+   else later(()=>report(tries===0),rd.full?3000:exam?900:1500);
   }else{
    tries++;b.classList.add('bad');b.disabled=true;sSoft();shake(b);markWeak(rd.L);if(exam&&tries===1)ctx.wrongL.push(rd.L);
    if(tries>=2){bs.forEach((x,k)=>{if(opts[k].ok)x.classList.remove('hintp')});0}

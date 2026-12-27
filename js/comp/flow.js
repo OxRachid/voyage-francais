@@ -41,9 +41,11 @@ function csec(i){
   <div class="prog"><div class="pb"><i style="width:${pct}%"></i></div><div class="pt">${d} من ${N} مكتملة · المتبقي ${N-d} · ${pct}٪</div></div>
   ${s.acts.map((a,k)=>{const A=CA3(id,a.k);return `<button class="ls ${A.done?'done':''} ${(!A.done&&nextK&&nextK.k===a.k)?'next':''}" data-k="${a.k}"><span class="n">${IC3[id][k]}</span><span class="t">${a.n}<small class="fr" style="text-align:right">${a.fr}</small></span><span class="st">${A.done?'⭐'.repeat(A.stars):(A.step>0?'…':'○')}</span></button>`}).join('')}
   <button class="ls test ${allDone?'':'lock'} ${(allDone&&!pass)?'next':''} ${pass?'done':''}" id="ex"><span class="n">🏆</span><span class="t">اختبار الإتقان<small>${pass?`أفضل نتيجة ${ex.best}٪ · نجحت`:allDone?'الدرجة المطلوبة 85٪ — ابدأ الآن':'يُفتح بعد إكمال كل الأنشطة'}</small></span><span class="st">${pass?'🏆':allDone?'◀':'🔒'}</span></button>
+  ${STORY3[i]?`<button class="ls test ${gOpen?'':'lock'}" id="sy" style="margin-top:calc(var(--s)*2.5)"><span class="n">📖</span><span class="t">قصة Crabi<small>${gOpen?'قصة قصيرة للاستمتاع':'مكافأة تُفتح بعد اجتياز الاختبار'}</small></span><span class="st">${gOpen?'◀':'🔒'}</span></button>`:''}
   <button class="ls test ${gOpen?'':'lock'}" id="gx" style="margin-top:calc(var(--s)*2.5)"><span class="n">🎮</span><span class="t">ركن الألعاب<small>${gOpen?'لعبة خاصة بكلمات هذا القسم':'مكافأة تُفتح بعد اجتياز الاختبار'}</small></span><span class="st">${gOpen?'◀':'🔒'}</span></button>
  </div>`);
  curEnv='desert';envPg();
+ const sy=$('#sy');if(sy)sy.onclick=()=>{if(!gOpen){sSoft();teacherGate('CG'+id,()=>csec(i),'🔒 اجتز اختبار هذا القسم لتفتح القصة');return}sTap();cstory(i)};
  $('#gx').onclick=()=>{if(!gOpen){sSoft();teacherGate('CG'+id,()=>csec(i),'🔒 اجتز اختبار هذا القسم لتفتح اللعبة');return}sTap();cgames(i)};
  $('#hb').onclick=()=>{sTap();cstation()};
  document.querySelectorAll('.ls[data-k]').forEach(b=>b.onclick=()=>{sTap();cstartAct(i,b.dataset.k)});
@@ -57,14 +59,15 @@ function chdRun(){
 }
 function cstartAct(si,key){
  clearT();ac();const s=SEC3[si],A=CA3(s.id,key),rounds=JB3[s.id][key](),st=(!A.done&&A.step>0&&A.step<rounds.length)?A.step:0;
- ctx={j2:1,j3:1,mode:'act',si,key,rounds,i:st,ok:st,cnt:st,wrongL:[],pill:s.acts.find(a=>a.k===key).pill};
+ ctx={j2:1,j3:1,mode:'act',si,key,rounds,i:st,seen:st,ok:st,cnt:st,wrongL:[],pill:s.acts.find(a=>a.k===key).pill};
  chdRun();cnext();
 }
 function cnext(){
  clearT();setPb();
  if(ctx.i>=ctx.rounds.length)return ctx.mode==='exam'?cfinishExam():cfinishAct();
  const rd=ctx.rounds[ctx.i];
- const rep=ok=>{if(rd.t!=='clearn'&&rd.t!=='cmeet'){ctx.cnt++;if(ok)ctx.ok++}ctx.i++;if(ctx.mode==='act'){const A=CA3(SEC3[ctx.si].id,ctx.key);A.step=ctx.i;save()}cnext()};
+ const rep=ok=>{const first=ctx.i>=ctx.seen;   /* الجولة المُعادة بعد «السابق» لا تُحتسب مرة ثانية */
+  if(first&&rd.t!=='clearn'&&rd.t!=='cmeet'){ctx.cnt++;if(ok)ctx.ok++}ctx.i++;ctx.seen=Math.max(ctx.seen,ctx.i);if(ctx.mode==='act'){const A=CA3(SEC3[ctx.si].id,ctx.key);A.step=ctx.seen;save()}cnext()};
  REN[rd.t](rd,rep);
 }
 function cfinishAct(){
@@ -78,14 +81,15 @@ function cfinishAct(){
  const r1=$('#r1');if(r1)r1.onclick=()=>{sTap();d===N?cstartExam(si):cstartAct(si,nk.k)};
  $('#r2').onclick=()=>{sTap();cstartAct(si,key)};$('#r3').onclick=()=>{sTap();csec(si)};
 }
-function cstartExam(si){clearT();ac();ctx={j2:1,j3:1,mode:'exam',si,rounds:cBuildExam(si),i:0,ok:0,cnt:0,wrongL:[],pill:PILLX};chdRun();cnext()}
+function cstartExam(si){clearT();ac();ctx={j2:1,j3:1,mode:'exam',si,rounds:cBuildExam(si),i:0,seen:0,ok:0,cnt:0,wrongL:[],pill:PILLX};chdRun();cnext()}
 function cfinishExam(){
  clearT();const si=ctx.si,s=SEC3[si],ss=CS3(s.id),pass=ctx.ok*100>=85*ctx.cnt,pct=Math.round(ctx.ok/ctx.cnt*100);
  const old=ss.exam||{best:0,pass:false,tries:0};ss.exam={best:Math.max(old.best||0,pct),pass:old.pass||pass,tries:(old.tries||0)+1};save();$('#hd').innerHTML='';
  if(pass){
   sWin();confetti(70);const last=si===5,ord=['الأول','الثاني','الثالث','الرابع','الخامس'][si];
   view('center',`<div class="res"><div class="big">🏆</div><h2>${last?'مبروك! أنهيت المحطة 1 Mon école':`مبروك! نجحت في القسم ${ord}`}</h2><p>النتيجة: ${ctx.ok} من ${ctx.cnt} (${pct}٪)</p>${last?'<p>المحطة 2 قادمة قريبًا 🌟</p>':'<p>أحسنت! تابع بقية أقسام المحطة</p>'}
-   <div class="row"><button class="btn go" id="r1">${last?'إلى خريطة الرحلات ←':'العودة إلى المحطة ←'}</button>${last?'<button class="btn" id="r2">العودة إلى المحطة</button>':''}</div></div>`);
+   <div class="row">${STORY3[si]?'<button class="btn go" id="r0">📖 اقرأ قصة Crabi ←</button>':''}<button class="btn ${STORY3[si]?'':'go'}" id="r1">${last?'إلى خريطة الرحلات ←':'العودة إلى المحطة ←'}</button>${last?'<button class="btn" id="r2">العودة إلى المحطة</button>':''}</div></div>`);
+  const r0=$('#r0');if(r0)r0.onclick=()=>{sTap();cstory(si)};
   $('#r1').onclick=()=>{sTap();last?world():cstation()};const r2=$('#r2');if(r2)r2.onclick=()=>{sTap();cstation()};
  }else{
   sSoft();view('center',`<div class="res"><div class="big">💪</div><h2>قريب جدًا! لنحاول مرة أخرى</h2><p>النتيجة: ${ctx.ok} من ${ctx.cnt} (${pct}٪) — المطلوب 85٪</p><p>راجع الأنشطة ثم أعد الاختبار بأسئلة جديدة</p>
@@ -135,4 +139,21 @@ function gameCatch3(si){
   for(const it of items.slice()){it.y+=v*dt;it.el.style.transform=`translate(${it.x}px,${it.y}px)`;if(it.y>H+d*.5){it.el.remove();items.splice(items.indexOf(it),1)}}raf=requestAnimationFrame(frame)}
  gameStop=()=>{alive=false;cancelAnimationFrame(raf)};raf=requestAnimationFrame(frame);
  if(QA)window.__g3={items:()=>items.map(i=>({w:i.w,ok:isOk(i.w)})),tap:()=>{const it=items.find(i=>isOk(i.w)&&i.y>0);if(it)tap(it)},got:()=>got};
+}
+
+/* ---- القصة: مكافأة بعد الامتحان، بلا تقييم ولا نجوم ---- */
+function cstory(si,k=0){
+ clearT();const st=STORY3[si],sc=st.scenes[k],last=k===st.scenes.length-1;
+ $('#hd').innerHTML=`<button class="x" id="qx" aria-label="خروج">✕</button><div class="stitle fr c3h">${st.title}</div>`;
+ const play=()=>{clearT();let t=250;sc.lines.forEach((l,j)=>{later(()=>{speak(storyKey3(l));document.querySelectorAll('.sln').forEach((e,q)=>e.classList.toggle('on',q===j))},t);t+=(l.d+0.5)*1000});later(()=>document.querySelectorAll('.sln').forEach(e=>e.classList.remove('on')),t)};
+ shell(`قصة · Histoire · ${k+1}/${st.scenes.length}`,`<div class="sty"><img class="simg" src="assets/stickers/${sc.img}.webp" alt="">
+   <div class="slines">${sc.lines.map((l,j)=>`<div class="sln ${l.v==='c'?'kid':'nar'} fr"><button class="ab2 sp" data-j="${j}" aria-label="sound">🔊</button><span>${l.v==='c'?'<i class="av">🦀</i>':''}${l.t}</span></div>`).join('')}</div></div>
+  <div class="nav">${k>0?'<button class="btn sec" id="pv">→ السابق</button>':''}<button class="btn sec" id="rp" aria-label="استمع">▶</button><button class="btn pri" id="nx">${last?'🎮 ركن الألعاب':'التالي ←'}</button></div>`,sc.lines.map(l=>l.ar).join(' · '));
+ $('.slide').classList.add('grp');
+ document.querySelectorAll('.sln .sp').forEach(b=>b.onclick=()=>{sTap();clearT();speak(storyKey3(sc.lines[+b.dataset.j]))});
+ $('#rp').onclick=()=>{sTap();play()};
+ const pv=$('#pv');if(pv)pv.onclick=()=>{sTap();cstory(si,k-1)};
+ $('#nx').onclick=()=>{sTap();last?cgames(si):cstory(si,k+1)};
+ $('#qx').onclick=()=>{clearT();csec(si)};
+ later(play,500);
 }

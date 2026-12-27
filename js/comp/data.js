@@ -32,17 +32,19 @@ const SENT3=[
  ['Le','directeur','est','dans','le','couloir'],
  ['Les','escaliers','sont','ici']];
 const AR3={grenade:'رمّانة',grue:'رافعة',trousse:'مقلمة',train:'قطار',prune:'برقوق',prince:'أمير',bras:'ذراع',brosse:'فرشاة',crabe:'سلطعون',crayon:'قلم رصاص',drapeau:'علم',dragon:'تنين',fromage:'جبن',fraise:'فراولة',classe:'قسم',directeur:'مدير',cour:'ساحة',porte:'باب',couloir:'ممر',escaliers:'درج',dans:'داخل',est:'هو / هي',sont:'هم / هنّ',devant:'أمام',derrière:'خلف',ici:'هنا','là-bas':'هناك',où:'أين'};
+/* ترجمة جمل الترتيب (المفتاح: الجملة كما تُنطق) */
+const SENTAR3={'Le directeur est dans la classe':'المدير في القسم.','Les élèves sont dans la cour':'التلاميذ في الساحة.','La trousse est dans la classe':'المقلمة في القسم.','La porte est dans le couloir':'الباب في الممر.','Le directeur est dans le couloir':'المدير في الممر.','Les escaliers sont ici':'الدرج هنا.'};
 /* جمل إتمام إضافية بحرف الجرّ (الكتاب ص7-8)، وصورة الكلمة المطلوبة ترافق الجملة */
-const RVS3=[{w:'classe',s:'Le maître est dans la {}.'},{w:'porte',s:"L'élève est devant la {}."},{w:'cour',s:'Les élèves sont dans la {}.'},{w:'couloir',s:'Le directeur est dans le {}.'},{w:'directeur',s:'Le {} est dans la classe.'},{w:'trousse',s:'La {} est dans la classe.'}];
+const RVS3=[{w:'classe',s:'Le maître est dans la {}.',ar:'المعلّم في القسم.'},{w:'porte',s:"L'élève est devant la {}.",ar:'التلميذ أمام الباب.'},{w:'cour',s:'Les élèves sont dans la {}.',ar:'التلاميذ في الساحة.'},{w:'couloir',s:'Le directeur est dans le {}.',ar:'المدير في الممر.'},{w:'directeur',s:'Le {} est dans la classe.',ar:'المدير في القسم.'},{w:'trousse',s:'La {} est dans la classe.',ar:'المقلمة في القسم.'}];
 /* الحوار الشفوي (الكتاب ص6): من يسأل؟ أين هو؟ — الصورة تحدّد المكان */
 const PLC3={classe:'dans la classe',cour:'dans la cour',couloir:'dans le couloir',porte:'devant la porte'};
 const DLG3=[
- {q:'Où est la maîtresse ?',a:'La maîtresse est',img:'maitresse_classe',p:'classe'},
- {q:'Où est le directeur ?',a:'Le directeur est',img:'directeur_couloir',p:'couloir'},
- {q:'Où sont les élèves ?',a:'Les élèves sont',img:'eleves_cour',p:'cour'},
- {q:'Où sont les élèves ?',a:'Les élèves sont',img:'eleves_classe',p:'classe'},
- {q:'Où est le directeur ?',a:'Le directeur est',img:'directeur_classe',p:'classe'},
- {q:"Où est l'élève ?",a:"L'élève est",img:'eleve_porte',p:'porte'}];
+ {q:'Où est la maîtresse ?',a:'La maîtresse est',img:'maitresse_classe',p:'classe',ar:'أين المعلمة؟ المعلمة في القسم.'},
+ {q:'Où est le directeur ?',a:'Le directeur est',img:'directeur_couloir',p:'couloir',ar:'أين المدير؟ المدير في الممر.'},
+ {q:'Où sont les élèves ?',a:'Les élèves sont',img:'eleves_cour',p:'cour',ar:'أين التلاميذ؟ التلاميذ في الساحة.'},
+ {q:'Où sont les élèves ?',a:'Les élèves sont',img:'eleves_classe',p:'classe',ar:'أين التلاميذ؟ التلاميذ في القسم.'},
+ {q:'Où est le directeur ?',a:'Le directeur est',img:'directeur_classe',p:'classe',ar:'أين المدير؟ المدير في القسم.'},
+ {q:"Où est l'élève ?",a:"L'élève est",img:'eleve_porte',p:'porte',ar:'أين التلميذ؟ التلميذ أمام الباب.'}];
 /* جواب الحوار الكامل (يُنطق بصوت طفل) */
 const dlgFull3=d=>`${d.a} ${PLC3[d.p]}.`;
 const GEN3=Object.fromEntries(Object.entries(ART3).map(([w,a])=>[w,a[0]==='les'?'p':a[0]==='la'?'f':'m']));
@@ -71,6 +73,7 @@ const ACT_CC=[
 {k:'read',n:'اقرأ واختر الصورة',fr:'Je lis et je choisis',pill:'اقرأ · Lis'},
 {k:'fill',n:'أكمل الكلمة',fr:'Je complète le mot',pill:'أكمل · Complète'},
 {k:'sfill',n:'أكمل الجملة',fr:'Je complète la phrase',pill:'الجملة · La phrase'},
+{k:'sent',n:'رتّب الجملة',fr:'Je remets les mots en ordre',pill:'الجملة · La phrase'},
 {k:'mem',n:'ورق الذاكرة',fr:'Jeu de mémoire',pill:'الذاكرة · Mémoire'}];
 const ACT_RV=[
 {k:'hear',n:'اسمع واختر الصورة',fr:"J'écoute et je choisis",pill:'اسمع · Écoute'},
@@ -80,7 +83,7 @@ const ACT_RV=[
 {k:'out',n:'الكلمات الأدوات',fr:'Les mots-outils',pill:'كلمات أدوات · Mots-outils'},
 {k:'sfill',n:'أكمل الجملة',fr:'Je complète la phrase',pill:'الجملة · La phrase'},
 {k:'sent',n:'رتّب الجملة',fr:'Je remets les mots en ordre',pill:'الجملة · La phrase'}];
-const IC3={cc:['📘','🖼️','💬','⭕','🔤','🎧','🧩','👀','✏️','📝','🃏'],rv:['🎧','👀','🃏','💬','🔑','📝','🧾']};
+const IC3={cc:['📘','🖼️','💬','⭕','🔤','🎧','🧩','👀','✏️','📝','🔀','🃏'],rv:['🎧','👀','🃏','💬','🔑','📝','🧾']};
 const SEC3=[
  {id:'cc',ar:'القسم الأول',fr:'cr · dr · fr · gr · tr',h:'cr · dr · fr · gr · tr',acts:ACT_CC,pool:ALL3,hasC:true},
  {id:'s2',ar:'القسم الثاني',fr:'bl · cl · fl · gl · pl',h:'bl · cl · fl · gl · pl',soon:true,acts:[]},
@@ -142,16 +145,16 @@ function mkCOut(w){
   card:`<div class="hint">اسمع ثم اختر الكلمة</div><div class="inl"><span class="em">🎧</span>${SPB}</div>`,
   opts:o.map(x=>({h:kw(x,'',x.length>6?7.6:9.4),ok:x===w}))};
 }
-function mkCSent(s){return {t:'csent',s,L:s.join(' ')}}
+function mkCSent(s){return {t:'csent',s,L:s.join(' '),ar:SENTAR3[s.join(' ')]}}
 function mkCMeet(ws,hl){return ws.map((w,i)=>({t:'cmeet',w,hl,i,n:ws.length,L:w}))}
 const SFW3=ALL3.filter(w=>GEN3[w]!=='p');
 /* لكل كلمة جملة واحدة ثابتة (تطابق التسجيلات الصوتية): الفردية في الوسط، والزوجية في النهاية */
-function sfItem(w){const pos=SFW3.indexOf(w)%2?'e':'m';return {w,g:GEN3[w],s:pos==='m'?`${capf(art3(w,1))} {} est ici.`:`Je vois ${art3(w,0)} {}.`}}
+function sfItem(w){const pos=SFW3.indexOf(w)%2?'e':'m';return {w,g:GEN3[w],ar:pos==='m'?`${AR3[w]} هنا.`:`أرى ${AR3[w]}.`,s:pos==='m'?`${capf(art3(w,1))} {} est ici.`:`Je vois ${art3(w,0)} {}.`}}
 function mkCSFill(it,pool){
  const ds=sh(pool.filter(x=>x!==it.w&&GEN3[x]===it.g)).slice(0,2),o=sh([it.w,...ds]),[pre,post]=it.s.split('{}');
  const long=o.some(x=>x.length>7),ml=Math.max(...o.map(x=>x.length)),cf=long?7.2:ml>=7?6.4:ml>5?8:9.6;
- return {t:'choice',kind:'csf',L:it.w,full:it.s.replace('{}',it.w),cols:long?1:3,oh:long?13:17,fill:`<b class="k">${it.w}</b>`,
-  card:`<div class="cfp col">${stk(it.w)}<div class="sfp fr">${pre}<b class="q" id="bl">؟</b>${post}</div></div>`,
+ return {t:'choice',kind:'csf',nav:true,arTr:it.ar,L:it.w,full:it.s.replace('{}',it.w),cols:long?1:3,oh:long?13:17,fill:`<b class="k">${it.w}</b>`,
+  card:`<div class="cfp col">${stk(it.w)}<div class="sfp fr">${pre}<b class="q" id="bl">؟</b>${post}</div><button class="ab2 sp fsp" id="fsp" hidden aria-label="sound">🔊</button></div>`,
   opts:o.map(x=>({h:kw(x,'',cf),ok:x===it.w}))};
 }
 function mkCDlg(d){
@@ -171,6 +174,7 @@ const JB3={
   read:()=>pk3(ALL3,8).map(w=>mkCRead(w,ALL3,true)),
   fill:()=>pk3(CW3.map(x=>x.w),8).map(mkCFill),
   sfill:()=>pk3(SFW3,8).map(w=>mkCSFill(sfItem(w),SFW3)),
+  sent:()=>pk3(SENT3,4).map(mkCSent),
   mem:()=>{const a=sh(ALL3);return [mkCMem(a.slice(0,3),true),mkCMem(a.slice(3,6),true)]}
  },
  rv:{
@@ -184,6 +188,18 @@ const JB3={
  }};
 function cBuildExam(i){
  if(i===0){const W=CW3.map(x=>x.w);
-  return sh([...pk3(CL3,3).map(mkCSyl),...pk3(ALL3,4).map(w=>mkCHear(w,ALL3)),...pk3(ALL3,4).map(w=>mkCRead(w,ALL3,true)),...pk3(W,3).map(mkCFill),...pk3(SFW3,2).map(w=>mkCSFill(sfItem(w),SFW3)),...pk3(ALW3.filter(x=>x.s).map(x=>x.w),2).map(mkCBuild),...pk3(DLG3,2).map(mkCDlg)])}
+  return sh([...pk3(CL3,3).map(mkCSyl),...pk3(ALL3,4).map(w=>mkCHear(w,ALL3)),...pk3(ALL3,4).map(w=>mkCRead(w,ALL3,true)),...pk3(W,3).map(mkCFill),...pk3(SFW3,2).map(w=>mkCSFill(sfItem(w),SFW3)),...pk3(ALW3.filter(x=>x.s).map(x=>x.w),2).map(mkCBuild),...pk3(DLG3,2).map(mkCDlg),...pk3(SENT3,1).map(mkCSent)])}
  return sh([...pk3(ALL3,3).map(w=>mkCHear(w,ALL3)),...pk3(ALL3,3).map(w=>mkCRead(w,ALL3,false)),...pk3(OUT3,3).map(mkCOut),...pk3(DLG3,2).map(mkCDlg),...pk3(RVS3,2).map(x=>mkCSFill({w:x.w,g:GEN3[x.w],s:x.s},SFW3)),...pk3(SENT3,3).map(mkCSent)]);
 }
+
+/* ===== القصص (مكافأة بعد اجتياز اختبار القسم) =====
+   v: n = الراوي (صوت المعلمة)، c = Crabi (صوت طفل) — d = مدة التسجيل بالثواني لتتابع المقاطع */
+const STORY3={
+ 0:{title:'Où est la trousse de Crabi ?',scenes:[
+  {img:'crabi_cour',lines:[{v:'n',t:'Crabi est un crabe.',ar:'كرابي سلطعون.',d:2.0},{v:'n',t:'Il est dans la cour. Il a une trousse.',ar:'هو في الساحة. معه مقلمة.',d:2.5}]},
+  {img:'crabi_classe',lines:[{v:'n',t:'Crabi est dans la classe.',ar:'كرابي في القسم.',d:1.7},{v:'c',t:'Oh non ! Où est la trousse ?',ar:'يا إلهي! أين المقلمة؟',d:2.2}]},
+  {img:'crabi_couloir',lines:[{v:'n',t:'Crabi cherche.',ar:'كرابي يبحث.',d:1.3},{v:'c',t:'Dans la cour ? Non ! Dans le couloir ? Non !',ar:'في الساحة؟ لا! في الممر؟ لا!',d:5.0}]},
+  {img:'crabi_directeur',lines:[{v:'n',t:'Le directeur est devant la porte. Il a la trousse !',ar:'المدير أمام الباب. معه المقلمة!',d:2.9}]},
+  {img:'crabi_content',lines:[{v:'c',t:'Merci, directeur !',ar:'شكراً أيها المدير!',d:1.8},{v:'n',t:'Crabi est content.',ar:'كرابي سعيد.',d:2.4}]}]}
+};
+const storyKey3=l=>l.v==='c'?KID+l.t:l.t;
