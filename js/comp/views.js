@@ -1,8 +1,8 @@
 'use strict';
 /* ---- عرض أنشطة الرحلة 3 ---- */
 REN.clearn=function(rd,report){
- const c=CL3[rd.ci],ws=CW3.filter(x=>x.c===c);
- shell(ctx.pill,`<div class="card fill lc"><div class="hint">المجموعة ${rd.ci+1} من ${CL3.length}</div>
+ const D=rd.D,c=D.CL[rd.ci],ws=D.CW.filter(x=>x.c===c);
+ shell(ctx.pill,`<div class="card fill lc"><div class="hint">المجموعة ${rd.ci+1} من ${D.CL.length}</div>
    <div class="cbig fr">${c}</div>
    <div class="cstg">${CV3.map(v=>`<button class="csy" data-v="${v}">${kw(c+v,c,7.6)}</button>`).join('')}</div>
    <div class="cwd">${ws.map(x=>`<button class="cwb" data-w="${x.w}">${stk(x.w)}${aw(x.w,c,8.6)}</button>`).join('')}</div></div>
@@ -14,16 +14,16 @@ REN.clearn=function(rd,report){
  $('#nx').onclick=()=>{sTap();report(true)};
 };
 REN.ccircle=function(rd,report){
- const w=rd.w,c=w.c,n=c.length;let got=0,bad=0,locked=false;
+ const w=rd.w,c=w.c,n=c.length,at=w.w.indexOf(c),inG=i=>i>=at&&i<at+n;let got=0,bad=0,locked=false;
  shell(ctx.pill,`<div class="hbar"><span class="tx">المس حرفَي المجموعة <b class="fr ctg">${c}</b></span><button class="ab2 sp" id="hs">🔊</button></div>
-  <div class="card fill ccard">${stk(w.w)}<span class="aw"><i class="art fr">${dart3(w.w)}</i><div class="clt fr">${w.w.split('').map((ch,i)=>`<button class="cl1" data-i="${i}" ${QA&&i<n?'data-ok="1"':''}>${ch}</button>`).join('')}</div></span></div>`,ctx.mode==='exam'?'':AR3[w.w]);
+  <div class="card fill ccard">${stk(w.w)}<span class="aw"><i class="art fr">${dart3(w.w)}</i><div class="clt fr">${w.w.split('').map((ch,i)=>`<button class="cl1" data-i="${i}" ${QA&&inG(i)?'data-ok="1"':''}>${ch}</button>`).join('')}</div></span></div>`,ctx.mode==='exam'?'':AR3[w.w]);
  $('.slide').classList.add('grp');
  $('#hs').onclick=()=>speak(w.w);
  document.querySelectorAll('.cl1').forEach(b=>b.onclick=()=>{
   if(locked||b.classList.contains('found'))return;
-  if(+b.dataset.i<n){b.classList.add('found');sOk();got++;
+  if(inG(+b.dataset.i)){b.classList.add('found');sOk();got++;
    if(got>=n){locked=true;markGood(w.w);toast(pick(PRAISE),'ok');later(()=>report(bad===0),1400)}}
-  else{bad++;sSoft();shake(b);markWeak(w.w);if(ctx.mode==='exam')ctx.wrongL.push(w.w);toast('ابحث عن الحرفين الأولين من المجموعة 💪','info',1400)}
+  else{bad++;sSoft();shake(b);markWeak(w.w);if(ctx.mode==='exam')ctx.wrongL.push(w.w);toast('ابحث عن حرفَي المجموعة 💪','info',1400)}
  });
 };
 REN.cbuild=function(rd,report){
@@ -37,7 +37,7 @@ REN.cbuild=function(rd,report){
  document.querySelectorAll('.op').forEach(b=>b.onclick=()=>{
   if(locked||b.disabled)return;const o=rd.opts[+b.dataset.k];
   if(o===seq[pos]){sl[pos].innerHTML=kw(o,'',o.length>3?8.6:10.5);sl[pos].classList.remove('q');sl[pos].classList.add('on');b.disabled=true;b.classList.add('good');sPop();pos++;
-   if(pos>=seq.length){locked=true;markGood(w.w);toast(pick(PRAISE),'ok');later(()=>report(bad===0),1400)}}
+   if(pos>=seq.length){locked=true;markGood(w.w);sOk();toast(pick(PRAISE),'ok');later(()=>report(bad===0),1400)}}
   else{bad++;sSoft();shake(b);markWeak(w.w);if(ctx.mode==='exam')ctx.wrongL.push(w.w);toast('استمع إلى الكلمة مرة أخرى 👂','info',1300)}
  });
 };
@@ -53,7 +53,7 @@ REN.csent=function(rd,report){
  document.querySelectorAll('.swb').forEach(b=>b.onclick=()=>{
   if(locked||b.disabled)return;const i=+b.dataset.i;
   if(s[i]===s[pos]){sl[pos].textContent=s[pos];sl[pos].classList.remove('q');sl[pos].classList.add('on');b.disabled=true;b.classList.add('used');sPop();pos++;
-   if(pos>=s.length){locked=true;markGood(rd.L);toast(pick(PRAISE),'ok');later(()=>speak(txt),600);later(()=>report(bad===0),3000)}}
+   if(pos>=s.length){locked=true;markGood(rd.L);sOk();toast(pick(PRAISE),'ok');later(()=>report(bad===0),1600)}}
   else{bad++;sSoft();shake(b);markWeak(rd.L);if(ctx.mode==='exam')ctx.wrongL.push(rd.L);toast('استمع إلى الجملة مرة أخرى 👂','info',1300)}
  });
 };
@@ -85,7 +85,7 @@ REN.cdlg=function(rd,report){
  if(manual){const pv=$('#pv');if(pv)pv.onclick=()=>{sTap();clearT();ctx.i-=1;cnext()};$('#nx').onclick=()=>{sTap();report(bad===0)}}
  document.querySelectorAll('.op').forEach(b=>b.onclick=()=>{
   if(locked||b.disabled)return;const o=rd.opts[+b.dataset.k];
-  if(o.ok){locked=true;b.classList.add('good');sOk();const bl=$('#bl');if(bl){bl.textContent=PLC3[d.p];bl.classList.add('on')}
+  if(o.ok){locked=true;b.classList.add('good');sOk();const bl=$('#bl');if(bl){bl.textContent=d.t;bl.classList.add('on')}
    markGood(rd.L);toast(pick(PRAISE),'ok');later(()=>speak(KID+full),600);
    if(manual){const da=$('#da');da.hidden=false;da.onclick=()=>speak(KID+full);$('#nx').disabled=false}else later(()=>report(bad===0),3000)}
   else{bad++;b.classList.add('bad');b.disabled=true;sSoft();shake(b);markWeak(rd.L);if(ctx.mode==='exam'&&bad===1)ctx.wrongL.push(rd.L);toast('انظر إلى الصورة ثم حاول مرة أخرى 💪','info',1400)}

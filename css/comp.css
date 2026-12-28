@@ -86,3 +86,5 @@
 .cfp.col{position:relative}
 .sty~.nav .btn,.nav .btn.sec{white-space:nowrap}
 #rp{min-width:calc(var(--s)*14)}
+/* أزرار السابق/التالي لا تلتصق بخيارات الإجابة (ذيل الفقاعة ينزل تحت الزر) */
+.opts+.nav,.dopt+.nav,.swords+.nav{margin-top:calc(var(--s)*5)}

@@ -101,20 +101,20 @@ function cfinishExam(){
 function cgames(si){
  ctx=null;hdC(1);const s=SEC3[si],k='cgame'+si;
  view('center',`<div class="res"><div class="big">🎮</div><h2>ركن الألعاب</h2><p>${s.ar}</p><div class="row">
-  <button class="btn go gcard" id="g1"><span class="gi">${PARROT}</span><span class="gt2"><b>${si===0?'صائد الكلمات':'صائد الصور'}</b><small class="fr">${si===0?'Les mots qui tombent':'Les images qui tombent'}</small></span><span>${'⭐'.repeat(gStars(k))||'◀'}</span></button>
+  <button class="btn go gcard" id="g1"><span class="gi">${PARROT}</span><span class="gt2"><b>${SEC3[si].D?'صائد الكلمات':'صائد الصور'}</b><small class="fr">${SEC3[si].D?'Les mots qui tombent':'Les images qui tombent'}</small></span><span>${'⭐'.repeat(gStars(k))||'◀'}</span></button>
   <button class="btn" id="gb">العودة إلى القسم</button></div></div>`);
  $('#g1').onclick=()=>{ac();sTap();gameCatch3(si)};$('#gb').onclick=()=>{sTap();csec(si)};
 }
 function gameCatch3(si){
- ctx=null;hdGame(si===0?'صائد الكلمات':'صائد الصور',si,cgames);
- const cc=si===0,GOAL=cc?12:10,PER=4,LN=3,key='cgame'+si;
+ ctx=null;hdGame(SEC3[si].D?'صائد الكلمات':'صائد الصور',si,cgames);
+ const D=SEC3[si].D,cc=!!D,GOAL=cc?12:10,PER=4,LN=3,key='cgame'+si;
  view('',`<div class="gm"><div class="gbar"><button class="ab2 sp" id="gs" aria-label="sound">🔊</button><span class="gt" id="gtx"></span><span class="gc" id="gc">0 / ${GOAL}</span></div><div class="gf sylg" id="gf"></div></div>`);
  const gf=$('#gf'),W=gf.clientWidth,H=gf.clientHeight,d=Math.min(W/LN*.86,H/5),v=H/6.4,sp=QA?4:1,lw=W/LN;
- let got=0,miss=0,alive=true,raf=0,acc=1.2,last=performance.now(),tgt=null,ord=sh(CL3).slice(0,3),ri=0;
- const pool=cc?CW3.map(x=>x.w):ALL3;
+ let got=0,miss=0,alive=true,raf=0,acc=1.2,last=performance.now(),tgt=null,ord=cc?sh(D.CL).slice(0,3):[],ri=0;
+ const pool=cc?D.CW.map(x=>x.w):RV3.ALL;
  const setT=first=>{
   if(cc){tgt=ord[Math.floor(got/PER)%ord.length];$('#gtx').innerHTML=`المس الكلمات التي فيها <b class="fr ctg">${tgt}</b>`;$('#gs').style.visibility='hidden'}
-  else{let t,n=0;do{t=pick(ALL3);n++}while(t===tgt&&n<20);tgt=t;$('#gtx').textContent='المس الصورة التي تسمعها';later(()=>speak(t),first?500:380)}
+  else{let t,n=0;do{t=pick(RV3.ALL);n++}while(t===tgt&&n<20);tgt=t;$('#gtx').textContent='المس الصورة التي تسمعها';later(()=>speak(t),first?500:380)}
  };
  setT(true);$('#gs').onclick=()=>{if(!cc)speak(tgt)};
  const items=[];
@@ -131,7 +131,7 @@ function gameCatch3(si){
  function tap(it){
   if(!alive||it.gone)return;it.gone=true;const cx=it.x+d/2,cy=it.y+d/2;
   if(isOk(it.w)){got++;$('#gc').textContent=got+' / '+GOAL;sPop();sCatch();fx(gf,cx,cy,'#4dabf7');it.el.classList.add('pop');setTimeout(()=>it.el.remove(),260);items.splice(items.indexOf(it),1);
-   if(got>=GOAL){alive=false;later(()=>gameEnd(key,si===0?'صائد الكلمات':'صائد الصور',miss<=3?3:miss<=6?2:1,()=>gameCatch3(si),si,cgames),700);return}
+   if(got>=GOAL){alive=false;later(()=>gameEnd(key,cc?'صائد الكلمات':'صائد الصور',miss<=3?3:miss<=6?2:1,()=>gameCatch3(si),si,cgames),700);return}
    if(cc&&got%PER===0){items.forEach(i=>i.el.remove());items.length=0;setT(false)}else if(!cc)setT(false)}
   else{miss++;sBoop();it.gone=false;shake(it.el);toast(cc?'هذه كلمة أخرى، جرّب مرة أخرى 💪':'ليست هذه — استمع مرة أخرى 👂','info',1100);if(!cc)later(()=>speak(tgt),700)}
  }
@@ -148,12 +148,12 @@ function cstory(si,k=0){
  const play=()=>{clearT();let t=250;sc.lines.forEach((l,j)=>{later(()=>{speak(storyKey3(l));document.querySelectorAll('.sln').forEach((e,q)=>e.classList.toggle('on',q===j))},t);t+=(l.d+0.5)*1000});later(()=>document.querySelectorAll('.sln').forEach(e=>e.classList.remove('on')),t)};
  shell(`قصة · Histoire · ${k+1}/${st.scenes.length}`,`<div class="sty"><img class="simg" src="assets/stickers/${sc.img}.webp" alt="">
    <div class="slines">${sc.lines.map((l,j)=>`<div class="sln ${l.v==='c'?'kid':'nar'} fr"><button class="ab2 sp" data-j="${j}" aria-label="sound">🔊</button><span>${l.v==='c'?'<i class="av">🦀</i>':''}${l.t}</span></div>`).join('')}</div></div>
-  <div class="nav">${k>0?'<button class="btn sec" id="pv">→ السابق</button>':''}<button class="btn sec" id="rp" aria-label="استمع">▶</button><button class="btn pri" id="nx">${last?'🎮 ركن الألعاب':'التالي ←'}</button></div>`,sc.lines.map(l=>l.ar).join(' · '));
+  <div class="nav">${k>0?'<button class="btn sec" id="pv">→ السابق</button>':''}<button class="btn sec" id="rp" aria-label="استمع">▶</button><button class="btn pri" id="nx">${last?'انتهى ✓':'التالي ←'}</button></div>`,sc.lines.map(l=>l.ar).join(' · '));
  $('.slide').classList.add('grp');
  document.querySelectorAll('.sln .sp').forEach(b=>b.onclick=()=>{sTap();clearT();speak(storyKey3(sc.lines[+b.dataset.j]))});
  $('#rp').onclick=()=>{sTap();play()};
  const pv=$('#pv');if(pv)pv.onclick=()=>{sTap();cstory(si,k-1)};
- $('#nx').onclick=()=>{sTap();last?cgames(si):cstory(si,k+1)};
+ $('#nx').onclick=()=>{sTap();last?csec(si):cstory(si,k+1)};
  $('#qx').onclick=()=>{clearT();csec(si)};
  later(play,500);
 }
