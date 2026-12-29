@@ -2,8 +2,14 @@ name: Build APK
 
 on:
   push:
-    branches: [developer, main]
+    # كل الفروع: فرع الخطوة يُبنى قبل دمجه، فنجرّبه على الهاتف
+    branches: ['**']
   workflow_dispatch:
+
+# إذا رُفع تعديل جديد على الفرع نفسه يُلغى البناء القديم الجاري
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   build:
@@ -156,8 +162,11 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug
 
+      - name: Name the artifact after the branch
+        run: echo "ARTIFACT_NAME=voyage-francais-apk-$(echo "$GITHUB_REF_NAME" | tr '/' '-')" >> "$GITHUB_ENV"
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: voyage-francais-apk
+          name: ${{ env.ARTIFACT_NAME }}
           path: android/app/build/outputs/apk/debug/app-debug.apk
