@@ -41,7 +41,7 @@ function csec(i){
   <div class="prog"><div class="pb"><i style="width:${pct}%"></i></div><div class="pt">${d} من ${N} مكتملة · المتبقي ${N-d} · ${pct}٪</div></div>
   ${s.acts.map((a,k)=>{const A=CA3(id,a.k);return `<button class="ls ${A.done?'done':''} ${(!A.done&&nextK&&nextK.k===a.k)?'next':''}" data-k="${a.k}"><span class="n">${IC3[id][k]}</span><span class="t">${a.n}<small class="fr" style="text-align:right">${a.fr}</small></span><span class="st">${A.done?'⭐'.repeat(A.stars):(A.step>0?'…':'○')}</span></button>`}).join('')}
   <button class="ls test ${allDone?'':'lock'} ${(allDone&&!pass)?'next':''} ${pass?'done':''}" id="ex"><span class="n">🏆</span><span class="t">اختبار الإتقان<small>${pass?`أفضل نتيجة ${ex.best}٪ · نجحت`:allDone?'الدرجة المطلوبة 85٪ — ابدأ الآن':'يُفتح بعد إكمال كل الأنشطة'}</small></span><span class="st">${pass?'🏆':allDone?'◀':'🔒'}</span></button>
-  ${STORY3[i]?`<button class="ls test ${gOpen?'':'lock'}" id="sy" style="margin-top:calc(var(--s)*2.5)"><span class="n">📖</span><span class="t">قصة Crabi<small>${gOpen?'قصة قصيرة للاستمتاع':'مكافأة تُفتح بعد اجتياز الاختبار'}</small></span><span class="st">${gOpen?'◀':'🔒'}</span></button>`:''}
+  ${STORY3[i]?`<button class="ls test ${gOpen?'':'lock'}" id="sy" style="margin-top:calc(var(--s)*2.5)"><span class="n">📖</span><span class="t">${STORY3[i].who?'قصة '+STORY3[i].who:'قصة Crabi'}<small>${gOpen?'قصة قصيرة للاستمتاع':'مكافأة تُفتح بعد اجتياز الاختبار'}</small></span><span class="st">${gOpen?'◀':'🔒'}</span></button>`:''}
   <button class="ls test ${gOpen?'':'lock'}" id="gx" style="margin-top:calc(var(--s)*2.5)"><span class="n">🎮</span><span class="t">ركن الألعاب<small>${gOpen?'لعبة خاصة بكلمات هذا القسم':'مكافأة تُفتح بعد اجتياز الاختبار'}</small></span><span class="st">${gOpen?'◀':'🔒'}</span></button>
  </div>`);
  curEnv='desert';envPg();
@@ -88,7 +88,7 @@ function cfinishExam(){
  if(pass){
   sWin();confetti(70);const last=si===5,ord=['الأول','الثاني','الثالث','الرابع','الخامس'][si];
   view('center',`<div class="res"><div class="big">🏆</div><h2>${last?'مبروك! أنهيت المحطة 1 Mon école':`مبروك! نجحت في القسم ${ord}`}</h2><p>النتيجة: ${ctx.ok} من ${ctx.cnt} (${pct}٪)</p>${last?'<p>المحطة 2 قادمة قريبًا 🌟</p>':'<p>أحسنت! تابع بقية أقسام المحطة</p>'}
-   <div class="row">${STORY3[si]?'<button class="btn go" id="r0">📖 اقرأ قصة Crabi ←</button>':''}<button class="btn ${STORY3[si]?'':'go'}" id="r1">${last?'إلى خريطة الرحلات ←':'العودة إلى المحطة ←'}</button>${last?'<button class="btn" id="r2">العودة إلى المحطة</button>':''}</div></div>`);
+   <div class="row">${STORY3[si]?`<button class="btn go" id="r0">📖 ${STORY3[si].who?'اقرأ القصة':'اقرأ قصة Crabi'} ←</button>`:''}<button class="btn ${STORY3[si]?'':'go'}" id="r1">${last?'إلى خريطة الرحلات ←':'العودة إلى المحطة ←'}</button>${last?'<button class="btn" id="r2">العودة إلى المحطة</button>':''}</div></div>`);
   const r0=$('#r0');if(r0)r0.onclick=()=>{sTap();cstory(si)};
   $('#r1').onclick=()=>{sTap();last?world():cstation()};const r2=$('#r2');if(r2)r2.onclick=()=>{sTap();cstation()};
  }else{
@@ -113,7 +113,7 @@ function gameCatch3(si){
  let got=0,miss=0,alive=true,raf=0,acc=1.2,last=performance.now(),tgt=null,ord=cc?sh(D.CL).slice(0,3):[],ri=0;
  const pool=cc?D.CW.map(x=>x.w):RV3.ALL;
  const setT=first=>{
-  if(cc){tgt=ord[Math.floor(got/PER)%ord.length];$('#gtx').innerHTML=`المس الكلمات التي فيها <b class="fr ctg">${tgt}</b>`;$('#gs').style.visibility='hidden'}
+  if(cc){tgt=ord[Math.floor(got/PER)%ord.length];$('#gtx').innerHTML=D.GH?D.GH[tgt]:`المس الكلمات التي فيها <b class="fr ctg">${tgt}</b>`;$('#gs').style.visibility='hidden'}
   else{let t,n=0;do{t=pick(RV3.ALL);n++}while(t===tgt&&n<20);tgt=t;$('#gtx').textContent='المس الصورة التي تسمعها';later(()=>speak(t),first?500:380)}
  };
  setT(true);$('#gs').onclick=()=>{if(!cc)speak(tgt)};
@@ -147,7 +147,7 @@ function cstory(si,k=0){
  $('#hd').innerHTML=`<button class="x" id="qx" aria-label="خروج">✕</button><div class="stitle fr c3h">${st.title}</div>`;
  const play=()=>{clearT();let t=250;sc.lines.forEach((l,j)=>{later(()=>{speak(storyKey3(l));document.querySelectorAll('.sln').forEach((e,q)=>e.classList.toggle('on',q===j))},t);t+=(l.d+0.5)*1000});later(()=>document.querySelectorAll('.sln').forEach(e=>e.classList.remove('on')),t)};
  shell(`قصة · Histoire · ${k+1}/${st.scenes.length}`,`<div class="sty"><img class="simg" src="assets/stickers/${sc.img}.webp" alt="">
-   <div class="slines">${sc.lines.map((l,j)=>`<div class="sln ${l.v==='c'?'kid':'nar'} fr"><button class="ab2 sp" data-j="${j}" aria-label="sound">🔊</button><span>${l.v==='c'?'<i class="av">🦀</i>':''}${l.t}</span></div>`).join('')}</div></div>
+   <div class="slines">${sc.lines.map((l,j)=>`<div class="sln ${l.v!=='n'?'kid':'nar'} fr"><button class="ab2 sp" data-j="${j}" aria-label="sound">🔊</button><span>${l.v!=='n'?`<i class="av">${(st.ico&&st.ico[l.v])||'🦀'}</i>`:''}${l.tx||l.t}</span></div>`).join('')}</div></div>
   <div class="nav">${k>0?'<button class="btn sec" id="pv">→ السابق</button>':''}<button class="btn sec" id="rp" aria-label="استمع">▶</button><button class="btn pri" id="nx">${last?'انتهى ✓':'التالي ←'}</button></div>`,sc.lines.map(l=>l.ar).join(' · '));
  $('.slide').classList.add('grp');
  document.querySelectorAll('.sln .sp').forEach(b=>b.onclick=()=>{sTap();clearT();speak(storyKey3(sc.lines[+b.dataset.j]))});
